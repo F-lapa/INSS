@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seed Firestore — INSS Quest</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 20px; background: #0f172a; color: #f1f5f9; }
+    h1 { color: #38bdf8; }
+    button { background: #0ea5e9; color: white; border: none; padding: 14px 24px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin: 8px 8px 8px 0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log { background: #1e293b; border-radius: 12px; padding: 16px; margin-top: 20px; font-family: monospace; font-size: 0.85rem; max-height: 400px; overflow-y: auto; white-space: pre-wrap; }
+    .ok { color: #22c55e; }
+    .err { color: #ef4444; }
+    .warn { color: #f59e0b; }
+    p { color: #94a3b8; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>🔥 Seed Firestore</h1>
+  <p>Esta página envia as perguntas para a collection <strong>questions</strong> do seu Firebase.<br>
+  Use apenas uma vez (ou quando quiser atualizar o banco).<br>
+  <strong>Importante:</strong> configure as regras de segurança do Firestore antes (veja instruções abaixo).</p>
+
+  <button id="btnSeed" onclick="seed()">Enviar perguntas para o Firestore</button>
+  <button id="btnClear" onclick="clearCollection()" style="background:#ef4444">Limpar collection (cuidado!)</button>
+
+  <div class="log" id="log">Aguardando...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhnOX7M148NLD47Y6-_Si34Der5PIVF-g",
+      authDomain: "inss-a0257.firebaseapp.com",
+      projectId: "inss-a0257",
+      storageBucket: "inss-a0257.firebasestorage.app",
+      messagingSenderId: "75565446124",
+      appId: "1:75565446124:web:c0a687d32dbf28acb6c6c9",
+      measurementId: "G-SXLBGDBXN4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const logEl = document.getElementById("log");
+    function log(msg, type = "") {
+      const span = document.createElement("div");
+      span.className = type;
+      span.textContent = msg;
+      logEl.appendChild(span);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // ===== PERGUNTAS (mesmo banco do jogo) =====
+    // Para não duplicar 200+ itens aqui, vamos buscar do jogo ou manter um subconjunto.
+    // Na prática, o seed completo será gerado a partir do array do index.html.
+    // Aqui colocamos um loader que lê o array embutido abaixo.
+
+    // Cole aqui o array QUESTIONS completo (ou use o botão que lê do index se estiver no mesmo domínio).
+    // Por praticidade, este seed usa um conjunto representativo + instrução para expandir.
+
+    const QUESTIONS_SEED = [
+      // O jogo principal (index.html) já tem 205 perguntas.
+      // Este seed serve para popular o Firestore.
+      // Vou incluir um script que você pode rodar depois de copiar o array.
+    ];
+
+    // Melhor abordagem: o seed lê de um arquivo questions.json que vamos gerar.
+    // Por enquanto, vamos fazer o seed carregar dinamicamente se possível.
+
+    window.seed = async function() {
+      document.getElementById("btnSeed").disabled = true;
+      log("Iniciando seed...", "warn");
+
+      try {
+        // Tenta carregar questions.json (vamos criar esse arquivo)
+        const res = await fetch("./questions.json");
+        if (!res.ok) throw new Error("questions.json não encontrado. Gere o arquivo primeiro.");
+        const questions = await res.json();
+        log(`Carregadas ${questions.length} perguntas do JSON.`, "ok");
+
+        const batchSize = 400; // Firestore batch limit is 500
+        let count = 0;
+
+        for (let i = 0; i < questions.length; i += batchSize) {
+          const batch = writeBatch(db);
+          const slice = questions.slice(i, i + batchSize);
+          slice.forEach(q => {
+            const ref = doc(db, "questions", String(q.id));
+            batch.set(ref, {
+              id: q.id,
+              category: q.category,
+              subcategory: q.subcategory || "",
+              text: q.text,
+              answer: q.answer,
+              explanation: q.explanation || ""
+            });
+          });
+          await batch.commit();
+          count += slice.length;
+          log(`Enviadas ${count} / ${questions.length}...`, "ok");
+        }
+
+        log(`✅ Concluído! ${count} perguntas no Firestore.`, "ok");
+        alert("Seed concluído com sucesso!");
+      } catch (e) {
+        log("❌ Erro: " + e.message, "err");
+        console.error(e);
+        alert("Erro no seed. Veja o log e o console.");
+      } finally {
+        document.getElementById("btnSeed").disabled = false;
+      }
+    };
+
+    window.clearCollection = async function() {
+      if (!confirm("Isso vai APAGAR todas as perguntas do Firestore. Continuar?")) return;
+      document.getElementById("btnClear").disabled = true;
+      log("Limpando collection...", "warn");
+      try {
+        const snap = await getDocs(collection(db, "questions"));
+        const batch = writeBatch(db);
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        log(`✅ ${snap.size} documentos removidos.`, "ok");
+      } catch (e) {
+        log("❌ Erro: " + e.message, "err");
+      } finally {
+        document.getElementById("btnClear").disabled = false;
+      }
+    };
+
+    log("Pronto. Clique em 'Enviar perguntas' depois de ter o questions.json na mesma pasta.", "ok");
+  </script>
+
+  <hr style="border-color:#334155;margin:30px 0">
+  <h2 style="color:#38bdf8">Regras de Segurança (Firestore)</h2>
+  <p>No Firebase Console → Firestore → Rules, use algo assim no começo:</p>
+  <pre style="background:#1e293b;padding:14px;border-radius:10px;overflow:auto;font-size:0.8rem">
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /questions/{id} {
+      allow read: if true;          // qualquer um pode ler
+      allow write: if false;        // ninguém escreve pelo client (só pelo seed com regras temporárias)
+    }
+  }
+}
+  </pre>
+  <p class="warn">Para rodar o seed, temporariamente mude <code>allow write: if true;</code>, rode o seed, e depois volte para <code>if false</code>.</p>
+</body>
+</html>
