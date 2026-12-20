@@ -2518,5 +2518,805 @@
     "text": "A carência da aposentadoria por idade é de 180 contribuições mensais, podendo ser reduzida conforme a tabela de transição do art. 142 da Lei 8.213 para segurados já filiados em 24/07/1991.",
     "answer": true,
     "explanation": "<strong>Por que está CERTO:</strong> A regra geral é 180 contribuições. O art. 142 traz tabela progressiva de carência para quem já era filiado na data da Lei 8.213."
+  },
+  {
+    "id": 316,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O segurado especial pode ter até 120 dias de trabalho urbano intermitente por ano sem perder a condição de segurado especial, desde que a atividade rural continue sendo a principal.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> A legislação não prevê esse limite genérico de 120 dias como regra automática de manutenção. A caracterização do segurado especial exige o exercício de atividade rural em regime de economia familiar como meio de subsistência. Trabalho urbano regular tende a descaracterizar a condição."
+  },
+  {
+    "id": 317,
+    "category": "previdenciario",
+    "subcategory": "Carência",
+    "text": "A carência do salário-maternidade da contribuinte individual é de 10 contribuições mensais, contadas a partir da data do primeiro recolhimento sem atraso.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 25, III, da Lei 8.213. Para a contribuinte individual (e também facultativa e segurada especial), a carência do salário-maternidade é de 10 contribuições. A contagem observa as regras de filiação e recolhimento em dia."
+  },
+  {
+    "id": 318,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O auxílio por incapacidade temporária decorrente de acidente de qualquer natureza independe de carência, bastando a qualidade de segurado e a comprovação da incapacidade.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 26, II, da Lei 8.213. Acidente de qualquer natureza e doença profissional/do trabalho dispensam carência para o auxílio por incapacidade temporária."
+  },
+  {
+    "id": 319,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A aposentadoria por incapacidade permanente decorrente de acidente de trabalho tem renda mensal de 100% do salário de benefício, independentemente do tempo de contribuição.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Nos casos acidentários, a aposentadoria por incapacidade permanente corresponde a 100% do salário de benefício, sem a aplicação do coeficiente progressivo da regra comum."
+  },
+  {
+    "id": 320,
+    "category": "previdenciario",
+    "subcategory": "Qualidade de segurado",
+    "text": "O período de graça de 12 meses pode ser prorrogado para 24 meses se o segurado já tiver mais de 120 contribuições mensais sem interrupção que acarrete perda da qualidade de segurado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 15, §1º, da Lei 8.213. A prorrogação de 12 para 24 meses protege quem contribuiu por longo período de forma contínua."
+  },
+  {
+    "id": 321,
+    "category": "previdenciario",
+    "subcategory": "Dependentes",
+    "text": "A separação de fato ou o divórcio extinguem automaticamente a qualidade de dependente do cônjuge para fins de pensão por morte, independentemente de pensão alimentícia.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> O cônjuge separado ou divorciado que recebia pensão de alimentos pode manter a condição de dependente para fins de pensão por morte. A mera separação não extingue o direito em todos os casos."
+  },
+  {
+    "id": 322,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "A contribuição do segurado empregado é progressiva, com alíquotas de 7,5%, 9%, 12% e 14% aplicadas sobre as faixas do salário de contribuição, após a EC 103/2019.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A reforma instituiu alíquotas progressivas para o empregado, o doméstico e o trabalhador avulso. O cálculo é feito por faixas, e não por alíquota única sobre todo o salário."
+  },
+  {
+    "id": 323,
+    "category": "previdenciario",
+    "subcategory": "Reforma da Previdência",
+    "text": "A regra de transição da idade progressiva exige tempo mínimo de contribuição de 30 anos para mulheres e 35 anos para homens, com idade mínima que aumenta gradualmente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 16 da EC 103/2019. A idade progressiva parte de patamares iniciais e sobe 6 meses a cada ano, exigindo também o tempo mínimo de contribuição (30/35)."
+  },
+  {
+    "id": 324,
+    "category": "previdenciario",
+    "subcategory": "LOAS",
+    "text": "O BPC não pode ser acumulado com a aposentadoria do RGPS, ainda que o valor da aposentadoria seja inferior a um salário mínimo.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Em regra, o BPC não é acumulável com benefício previdenciário. A lógica é que o BPC é assistencial e destinado a quem não tem meios de manutenção, inclusive por via previdenciária."
+  },
+  {
+    "id": 325,
+    "category": "previdenciario",
+    "subcategory": "Processo",
+    "text": "O recurso interposto pelo segurado ao CRPS tem efeito suspensivo em relação ao ato recorrido, salvo disposição em contrário.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> Em regra, o recurso administrativo previdenciário não tem efeito suspensivo automático que obrigue a manutenção do pagamento. O efeito é devolutivo; a suspensão depende de hipóteses específicas ou de tutela."
+  },
+  {
+    "id": 326,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O salário-família é pago na proporção do número de filhos ou equiparados de até 14 anos incompletos, ou inválidos de qualquer idade, observado o limite de renda do segurado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Conceito clássico do salário-família. É benefício de baixa renda, pago por filho/equiparado na faixa etária ou condição de invalidez."
+  },
+  {
+    "id": 327,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O médico residente é enquadrado como segurado obrigatório na condição de contribuinte individual.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> O médico em programa de residência é, em regra, enquadrado como segurado empregado, por força de legislação específica que equipara a situação a vínculo empregatício para fins previdenciários."
+  },
+  {
+    "id": 328,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A reabilitação profissional é um serviço da Previdência Social e não um benefício em dinheiro, visando a reeducação ou readaptação profissional do incapacitado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 89 da Lei 8.213. Reabilitação é serviço. O segurado pode continuar recebendo o auxílio por incapacidade enquanto participa do processo."
+  },
+  {
+    "id": 329,
+    "category": "previdenciario",
+    "subcategory": "Carência",
+    "text": "A pensão por morte independe de carência, mas exige que o instituidor tivesse qualidade de segurado na data do óbito, ressalvadas as hipóteses de manutenção da qualidade.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 26, I, da Lei 8.213. Não há carência, mas é necessária a qualidade de segurado do falecido (ou a situação que a mantenha)."
+  },
+  {
+    "id": 330,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "A empresa que deixa de recolher as contribuições descontadas dos empregados comete infração grave e pode responder criminalmente, além das sanções administrativas e tributárias.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A apropriação indébita previdenciária (deixar de repassar contribuições descontadas) é tipificada como crime. Além disso, há multa, juros e responsabilidade solidária."
+  },
+  {
+    "id": 331,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O valor mínimo dos benefícios que substituem o salário de contribuição ou o rendimento do trabalho é de um salário mínimo, ressalvado o auxílio-acidente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Garantia do art. 201, §2º, da CF e da legislação previdenciária. O auxílio-acidente, por ser indenizatório e correspondente a 50% do salário de benefício, pode ficar abaixo do mínimo."
+  },
+  {
+    "id": 332,
+    "category": "previdenciario",
+    "subcategory": "Qualidade de segurado",
+    "text": "O segurado em gozo de auxílio-acidente mantém a qualidade de segurado indefinidamente, enquanto perceber o benefício, nos mesmos termos do auxílio por incapacidade temporária.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> O auxílio-acidente não impede a contagem do período de graça após a cessação das contribuições. Diferente do auxílio por incapacidade temporária e da aposentadoria por incapacidade, o auxílio-acidente não mantém a qualidade de segurado de forma ilimitada."
+  },
+  {
+    "id": 333,
+    "category": "previdenciario",
+    "subcategory": "LOAS",
+    "text": "A pessoa com deficiência que exerce atividade remunerada como microempreendedor individual (MEI) pode ter o BPC suspenso durante o exercício da atividade e restabelecido após a cessação, observadas as regras legais.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A legislação permite a suspensão do BPC durante o trabalho remunerado e o restabelecimento quando a atividade cessa, incentivando a inclusão produtiva sem perda definitiva automática do benefício."
+  },
+  {
+    "id": 334,
+    "category": "previdenciario",
+    "subcategory": "Reforma da Previdência",
+    "text": "Após a EC 103/2019, a média dos salários de contribuição para cálculo da aposentadoria programada passou a considerar 100% dos salários desde julho de 1994, e não apenas os 80% maiores.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Uma das mudanças mais relevantes da reforma: a média deixou de descartar os 20% menores salários e passou a incluir todos os salários de contribuição do período básico de cálculo."
+  },
+  {
+    "id": 335,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A pensão por morte paga ao cônjuge ou companheiro terá duração variável conforme a idade do dependente na data do óbito, podendo ser vitalícia a partir de determinada idade, desde que cumpridos os requisitos de tempo de contribuição e de duração da união.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A Lei 13.135/2015 estabeleceu faixas de duração da pensão conforme a idade do cônjuge/companheiro, além das regras de 18 contribuições e 2 anos de união para não limitar a 4 meses."
+  },
+  {
+    "id": 336,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O titular de cartório (notário ou registrador) é enquadrado como contribuinte individual para fins de filiação ao RGPS, quando não vinculado a regime próprio.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Notários e registradores, em regra, são contribuintes individuais do RGPS, salvo se houver regime próprio específico aplicável."
+  },
+  {
+    "id": 337,
+    "category": "previdenciario",
+    "subcategory": "Processo",
+    "text": "O prazo para o segurado apresentar recurso ordinário contra decisão do INSS é de 30 dias, contados da data da ciência da decisão.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Prazo clássico do recurso às Juntas de Recursos do CRPS. A contagem inicia com a ciência inequívoca da decisão."
+  },
+  {
+    "id": 338,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O auxílio-acidente é devido mesmo que a redução da capacidade laborativa seja parcial e permita o retorno ao trabalho na mesma ou em outra função.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Justamente por ser indenizatório e compatível com o trabalho, o auxílio-acidente é pago quando há sequela consolidada com redução da capacidade, ainda que o segurado continue trabalhando."
+  },
+  {
+    "id": 339,
+    "category": "previdenciario",
+    "subcategory": "Carência",
+    "text": "A aposentadoria especial exige carência equivalente ao tempo de atividade especial exigido: 180, 240 ou 300 contribuições, conforme a hipótese de 15, 20 ou 25 anos de especial.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A carência acompanha o tempo de especial. Não se aplica a carência única de 180 para todas as hipóteses de aposentadoria especial."
+  },
+  {
+    "id": 340,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "O salário de contribuição do empregado doméstico tem como limite mínimo o salário mínimo e como limite máximo o teto do RGPS, da mesma forma que o empregado em geral.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Os limites mínimo e máximo do salário de contribuição aplicam-se também ao doméstico. O recolhimento é feito pelo empregador via eSocial/DAE."
+  },
+  {
+    "id": 341,
+    "category": "constitucional",
+    "subcategory": "Administração Pública",
+    "text": "A Constituição exige que a administração fazendária e seus servidores fiscais tenham, dentro de suas áreas de competência e jurisdição, precedência sobre os demais setores administrativos, na forma da lei.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 37, XVIII, da CF. Precedência da administração fazendária, nos termos da lei."
+  },
+  {
+    "id": 342,
+    "category": "constitucional",
+    "subcategory": "Servidores",
+    "text": "Os vencimentos dos cargos do Poder Legislativo e do Poder Judiciário não poderão ser superiores aos pagos pelo Poder Executivo.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 37, XII, da CF. Princípio da isonomia remuneratória entre os Poderes, no que se refere ao teto comparativo de vencimentos."
+  },
+  {
+    "id": 343,
+    "category": "constitucional",
+    "subcategory": "Seguridade Social",
+    "text": "A saúde é direito de todos e dever do Estado, garantido mediante políticas sociais e econômicas que visem à redução do risco de doença e de outros agravos e ao acesso universal e igualitário às ações e serviços.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 196 da CF. A saúde integra a Seguridade Social e é de acesso universal, independentemente de contribuição."
+  },
+  {
+    "id": 344,
+    "category": "constitucional",
+    "subcategory": "Direitos Fundamentais",
+    "text": "É livre o exercício de qualquer trabalho, ofício ou profissão, atendidas as qualificações profissionais que a lei estabelecer.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 5º, XIII, da CF. Liberdade de exercício profissional, com a ressalva das qualificações legais."
+  },
+  {
+    "id": 345,
+    "category": "constitucional",
+    "subcategory": "Administração Pública",
+    "text": "A lei estabelecerá os casos de contratação por tempo determinado para atender a necessidade temporária de excepcional interesse público.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 37, IX, da CF. Contratação temporária depende de lei e de necessidade temporária de excepcional interesse público."
+  },
+  {
+    "id": 346,
+    "category": "administrativo",
+    "subcategory": "Princípios",
+    "text": "O princípio da autotutela permite à Administração rever seus próprios atos, anulado os ilegais e revogando os inconvenientes ou inoportunos, respeitados os direitos adquiridos.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Autotutela é o poder-dever de a Administração controlar seus atos. Anulação (ilegalidade) e revogação (conveniência) são expressões desse princípio, com limites (direito adquirido, decadência etc.)."
+  },
+  {
+    "id": 347,
+    "category": "administrativo",
+    "subcategory": "Atos Administrativos",
+    "text": "A motivação do ato administrativo é obrigatória em todos os casos, inclusive nos atos discricionários de mera expedição rotineira.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> A motivação é regra, sobretudo em atos que afetam interesses, mas a lei e a doutrina admitem hipóteses em que a motivação formal não é exigida da mesma forma (atos de mero expediente, por exemplo). A generalização absoluta está incorreta."
+  },
+  {
+    "id": 348,
+    "category": "administrativo",
+    "subcategory": "Poderes",
+    "text": "O poder de polícia pode ser preventivo ou repressivo e, em regra, é autoexecutório, permitindo à Administração impor medidas sem prévia autorização judicial, nos limites da lei.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Atributos clássicos do poder de polícia incluem a autoexecutoriedade (em muitas hipóteses) e a possibilidade de atuação preventiva e repressiva."
+  },
+  {
+    "id": 349,
+    "category": "administrativo",
+    "subcategory": "Servidores",
+    "text": "A vacância do cargo público pode decorrer de exoneração, demissão, promoção, readaptação, aposentadoria, posse em outro cargo inacumulável e falecimento.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Hipóteses clássicas de vacância na Lei 8.112/1990. Cada uma tem regime jurídico próprio."
+  },
+  {
+    "id": 350,
+    "category": "administrativo",
+    "subcategory": "Processo Administrativo",
+    "text": "No processo administrativo federal, é vedada a cobrança de despesas processuais, ressalvadas as previstas em lei.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Lei 9.784/1999 estabelece a gratuidade como regra, com ressalvas legais."
+  },
+  {
+    "id": 351,
+    "category": "etica",
+    "subcategory": "Deveres",
+    "text": "É dever do servidor público jamais retardar qualquer prestação de contas, condição essencial da gestão dos bens, direitos e serviços da coletividade sob sua responsabilidade.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Item do Código de Ética. A prestação de contas é dever ético e também jurídico."
+  },
+  {
+    "id": 352,
+    "category": "etica",
+    "subcategory": "Vedações",
+    "text": "É vedado ao servidor público apresentar-se embriagado no serviço ou fora dele habitualmente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Vedação expressa do Código de Ética. A conduta habitual fora do serviço também pode afetar a imagem funcional."
+  },
+  {
+    "id": 353,
+    "category": "etica",
+    "subcategory": "Princípios",
+    "text": "O trabalho desenvolvido pelo servidor público perante a comunidade deve ser entendido como acréscimo ao seu próprio bem-estar, já que, como cidadão, integrante da sociedade, o êxito desse trabalho pode ser considerado como seu maior patrimônio.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Item do Código de Ética que enfatiza a dimensão cívica e o sentido público do trabalho do servidor."
+  },
+  {
+    "id": 354,
+    "category": "etica",
+    "subcategory": "Deveres",
+    "text": "É dever do servidor abster-se, de forma absoluta, de exercer sua função, poder ou autoridade com finalidade estranha ao interesse público, mesmo que observando as formalidades legais e não cometendo qualquer violação expressa à lei.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Vedação ao desvio de finalidade. O ato pode ser formal e ilegal no mérito ético e jurídico se o fim for estranho ao interesse público."
+  },
+  {
+    "id": 355,
+    "category": "etica",
+    "subcategory": "Comissão de Ética",
+    "text": "A pena de censura aplicada pela Comissão de Ética tem natureza disciplinar estatutária e equivale à advertência da Lei 8.112/1990.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> A censura ética não se confunde com as penalidades disciplinares da Lei 8.112. São regimes distintos: ético (Código de Ética) e disciplinar (estatuto)."
+  },
+  {
+    "id": 356,
+    "category": "portugues",
+    "subcategory": "Concordância",
+    "text": "Na frase 'Devem existir soluções para o atraso dos benefícios', a concordância verbal está correta.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O verbo 'existir' não é impessoal. Concorda com o sujeito: 'existem soluções' / 'devem existir soluções'."
+  },
+  {
+    "id": 357,
+    "category": "portugues",
+    "subcategory": "Crase",
+    "text": "Em 'As decisões foram favoráveis à segurada', o uso da crase está correto.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Adjetivo 'favoráveis' + preposição 'a' + artigo 'a' da palavra feminina = crase. 'À segurada'."
+  },
+  {
+    "id": 358,
+    "category": "portugues",
+    "subcategory": "Regência",
+    "text": "O verbo 'implicar' no sentido de 'acarretar, resultar em' é transitivo direto: 'A falta de carência implicou o indeferimento'.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> No sentido de acarretar, 'implicar' não pede a preposição 'em'. A regência com 'em' é de outro sentido (envolver-se)."
+  },
+  {
+    "id": 359,
+    "category": "portugues",
+    "subcategory": "Pontuação",
+    "text": "Em orações adjetivas restritivas não se usa vírgula para isolá-las, ao contrário das explicativas.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Restritiva: sem vírgula (restringe o sentido). Explicativa: entre vírgulas (apenas explica)."
+  },
+  {
+    "id": 360,
+    "category": "portugues",
+    "subcategory": "Ortografia",
+    "text": "A forma correta é 'sessão' (reunião), 'seção' (setor/departamento) e 'cessão' (ato de ceder).",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Homônimos clássicos: sessão (encontro), seção (divisão), cessão (transferência)."
+  },
+  {
+    "id": 361,
+    "category": "logico",
+    "subcategory": "Negação",
+    "text": "A negação de 'Nenhum benefício foi concedido' é 'Algum benefício foi concedido'.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Negação de 'Nenhum A é B' = 'Algum A é B'."
+  },
+  {
+    "id": 362,
+    "category": "logico",
+    "subcategory": "Equivalências",
+    "text": "A proposição 'p → q' é equivalente a '~p ∨ q'.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Equivalência fundamental da condicional. 'Se p então q' = 'não p ou q'."
+  },
+  {
+    "id": 363,
+    "category": "logico",
+    "subcategory": "Tabelas-verdade",
+    "text": "A disjunção exclusiva (p ⊻ q) é verdadeira somente quando p e q têm valores lógicos diferentes.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O 'ou exclusivo' é verdadeiro quando um é V e o outro é F. Quando ambos são V ou ambos são F, é falso."
+  },
+  {
+    "id": 364,
+    "category": "logico",
+    "subcategory": "Porcentagem",
+    "text": "Se um valor aumenta 10% e depois aumenta mais 10% sobre o novo valor, o aumento total acumulado é de 21%.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> 1,10 × 1,10 = 1,21 → aumento de 21%, não de 20%."
+  },
+  {
+    "id": 365,
+    "category": "logico",
+    "subcategory": "Argumentos",
+    "text": "Se as premissas de um argumento válido forem verdadeiras, a conclusão não pode ser falsa.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Essa é a essência da validade formal: a verdade das premissas garante a verdade da conclusão."
+  },
+  {
+    "id": 366,
+    "category": "informatica",
+    "subcategory": "Windows",
+    "text": "No Windows, a combinação Ctrl + Shift + N cria uma nova pasta no Explorador de Arquivos.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Atalho padrão para nova pasta no Explorador de Arquivos do Windows."
+  },
+  {
+    "id": 367,
+    "category": "informatica",
+    "subcategory": "Excel",
+    "text": "No Excel, a função =MÉDIA(B1:B10) calcula a média aritmética dos valores no intervalo de B1 a B10.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Função clássica de média. Valores não numéricos no intervalo são, em regra, ignorados."
+  },
+  {
+    "id": 368,
+    "category": "informatica",
+    "subcategory": "Segurança",
+    "text": "Um antivírus atualizado elimina totalmente a necessidade de backup e de boas práticas de navegação.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> Antivírus é uma camada de defesa, não substitui backup, atualizações, senhas fortes, 2FA e cuidado com phishing."
+  },
+  {
+    "id": 369,
+    "category": "informatica",
+    "subcategory": "Internet",
+    "text": "O protocolo DNS traduz nomes de domínio (como www.gov.br) em endereços IP numéricos.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> DNS (Domain Name System) resolve nomes amigáveis em IPs que os computadores usam para se localizar na rede."
+  },
+  {
+    "id": 370,
+    "category": "informatica",
+    "subcategory": "Word",
+    "text": "No Word, a combinação Ctrl + Enter insere uma quebra de página no documento.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Atalho padrão para inserir quebra de página."
+  },
+  {
+    "id": 371,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O trabalhador rural diarista (bóia-fria) que presta serviço eventual a diversos produtores, sem continuidade, é em regra enquadrado como contribuinte individual, e não como segurado especial.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O bóia-fria eventual não se enquadra automaticamente como segurado especial (economia familiar). A classificação típica é de contribuinte individual, com as consequências de filiação e contribuição."
+  },
+  {
+    "id": 372,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O INSS pode conceder auxílio por incapacidade temporária com base em atestado médico digital ou documentos eletrônicos, conforme regulamentação, sem prescindir da análise pericial quando exigida.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Há evolução normativa e operacional para uso de documentos eletrônicos e análise documental em certas hipóteses, mas a perícia continua central em muitos casos."
+  },
+  {
+    "id": 373,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "A contribuição previdenciária incidente sobre a receita bruta (em substituição à folha), quando aplicável, não desobriga a empresa de recolher a contribuição dos segurados empregados.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A desoneração da folha (quando vigente para o setor) substitui a cota patronal sobre a folha, mas a empresa continua obrigada a descontar e recolher a parte dos segurados."
+  },
+  {
+    "id": 374,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A data de início do benefício (DIB) da aposentadoria por idade, quando requerida após o cumprimento de todos os requisitos, pode ser fixada na data do requerimento ou em data anterior, conforme as regras de cada espécie e a legislação aplicável.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> As regras de DIB variam conforme o benefício e a situação (DER, implementação dos requisitos, etc.). Em aposentadorias programadas, a lógica geral considera o requerimento e o preenchimento dos requisitos."
+  },
+  {
+    "id": 375,
+    "category": "previdenciario",
+    "subcategory": "LOAS",
+    "text": "O BPC é intransferível, não gerando direito a pensão por morte ou a inventário, e cessa com a morte do beneficiário.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O BPC tem natureza assistencial personalíssima. Não se transmite aos dependentes como pensão e não integra inventário como benefício continuado."
+  },
+  {
+    "id": 376,
+    "category": "previdenciario",
+    "subcategory": "Dependentes",
+    "text": "O irmão do segurado, não emancipado, de qualquer condição, menor de 21 anos ou inválido ou que tenha deficiência intelectual ou mental ou deficiência grave, é dependente da classe III, desde que comprovada a dependência econômica.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 16, III, da Lei 8.213. Classe III (irmão) só entra se não houver dependentes das classes I e II, e exige dependência econômica."
+  },
+  {
+    "id": 377,
+    "category": "previdenciario",
+    "subcategory": "Qualidade de segurado",
+    "text": "O segurado que deixa de contribuir e passa a receber benefício por incapacidade tem a qualidade de segurado mantida durante o período de percepção do benefício, exceto no auxílio-acidente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 15, I, da Lei 8.213. O gozo de benefício mantém a qualidade, com a ressalva clássica do auxílio-acidente."
+  },
+  {
+    "id": 378,
+    "category": "previdenciario",
+    "subcategory": "Reforma da Previdência",
+    "text": "A EC 103/2019 extinguiu a aposentadoria por tempo de contribuição no RGPS, sem qualquer regra de transição para quem já estava no sistema.",
+    "answer": false,
+    "explanation": "<strong>Por que está ERRADO:</strong> A reforma extinguiu a aposentadoria por tempo de contribuição pura, mas criou diversas regras de transição (pontos, idade progressiva, pedágio 50% e 100%) para quem já era filiado."
+  },
+  {
+    "id": 379,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O salário-maternidade é devido também em caso de adoção ou guarda judicial para fins de adoção, inclusive ao segurado do sexo masculino, nas hipóteses legais.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A legislação prevê salário-maternidade em adoção/guarda para adoção, e há hipóteses de concessão ao adotante do sexo masculino."
+  },
+  {
+    "id": 380,
+    "category": "previdenciario",
+    "subcategory": "Processo",
+    "text": "A decadência do direito de revisar o ato de concessão do benefício não se aplica a irregularidades que possam ser revistas de ofício pela Administração, como erros materiais evidentes, em certas interpretações e limites jurisprudenciais.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Há distinção entre revisão a pedido do segurado (sujeita a decadência) e correção de ofício de ilegalidades ou erros materiais pela Administração, com debates jurisprudenciais sobre limites e efeitos."
+  },
+  {
+    "id": 381,
+    "category": "constitucional",
+    "subcategory": "Seguridade Social",
+    "text": "A assistência social será prestada a quem dela necessitar, independentemente de contribuição à seguridade social.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 203 da CF. Esse é o traço distintivo da assistência em relação à previdência (contributiva)."
+  },
+  {
+    "id": 382,
+    "category": "constitucional",
+    "subcategory": "Administração Pública",
+    "text": "É garantido ao servidor público civil o direito à livre associação sindical e o direito de greve será exercido nos termos e nos limites definidos em lei específica.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 37, VI e VII, da CF. Associação sindical é garantida; greve depende de lei específica."
+  },
+  {
+    "id": 383,
+    "category": "administrativo",
+    "subcategory": "Responsabilidade",
+    "text": "O direito de regresso do Estado contra o agente público que causou o dano exige comprovação de dolo ou culpa do agente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 37, §6º, da CF. O Estado responde objetivamente perante o particular, mas o regresso contra o agente depende de dolo ou culpa."
+  },
+  {
+    "id": 384,
+    "category": "administrativo",
+    "subcategory": "Licitação",
+    "text": "A Lei 14.133/2021 prevê o pregão como modalidade obrigatória para aquisição de bens e serviços comuns, no âmbito da lógica da nova lei de licitações.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O pregão é a modalidade preferencial/obrigatória para bens e serviços comuns na sistemática da Lei 14.133."
+  },
+  {
+    "id": 385,
+    "category": "etica",
+    "subcategory": "Vedações",
+    "text": "É vedado ao servidor público deixar de utilizar os avanços técnicos e científicos ao seu alcance ou do seu conhecimento para atendimento do seu mister.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O Código de Ética exige que o servidor use o conhecimento e a técnica disponíveis para prestar o melhor serviço público."
+  },
+  {
+    "id": 386,
+    "category": "portugues",
+    "subcategory": "Concordância",
+    "text": "Na frase 'Trata-se de questões complexas', o verbo permanece no singular porque a partícula 'se' indica sujeito indeterminado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> 'Tratar-se de' + se → construção com sujeito indeterminado; o verbo fica no singular."
+  },
+  {
+    "id": 387,
+    "category": "logico",
+    "subcategory": "Negação",
+    "text": "A negação de 'Todo concurso é difícil e alguma prova é fácil' exige a negação de cada parte com a devida troca de quantificadores e conectivos.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Negação de conjunção: ~ (p ∧ q) = ~p ∨ ~q. Além disso, 'todo' nega-se com 'algum...não' e 'algum' nega-se com 'nenhum'."
+  },
+  {
+    "id": 388,
+    "category": "informatica",
+    "subcategory": "Segurança",
+    "text": "A autenticação de dois fatores (2FA) reduz significativamente o risco de acesso indevido mesmo se a senha for comprometida.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Com 2FA, a senha sozinha não basta. É necessário o segundo fator (app, SMS, token, biometria)."
+  },
+  {
+    "id": 389,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O segurado aposentado por incapacidade permanente que retornar à atividade terá o benefício cessado a partir da data do retorno, podendo requerer novo benefício se novamente incapacitado, observadas as regras de carência e qualidade de segurado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O retorno voluntário à atividade cessa a aposentadoria por incapacidade. Um novo afastamento exigirá novo preenchimento dos requisitos."
+  },
+  {
+    "id": 390,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O cooperado de cooperativa de trabalho é contribuinte individual, e a cooperativa é responsável pelo recolhimento das contribuições em nome dos cooperados, nas hipóteses legais.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Cooperado de trabalho é contribuinte individual. A cooperativa tem deveres de arrecadação e recolhimento definidos na legislação."
+  },
+  {
+    "id": 391,
+    "category": "previdenciario",
+    "subcategory": "Carência",
+    "text": "Para o segurado especial, o período de atividade rural comprovado pode ser utilizado para contagem de carência da aposentadoria por idade, independentemente de recolhimento em dinheiro, observadas as regras específicas.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O segurado especial comprova carência pelo exercício da atividade rural. O recolhimento em espécie não é exigido da mesma forma que para o contribuinte individual urbano."
+  },
+  {
+    "id": 392,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "O prazo de decadência para a Previdência Social constituir o crédito previdenciário é de 10 anos, nos termos do art. 45 da Lei 8.212/1991.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Decadência de 10 anos para constituição do crédito. Não se confunde com a decadência do segurado para revisar benefício (art. 103 da Lei 8.213)."
+  },
+  {
+    "id": 393,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A renda mensal inicial (RMI) da pensão por morte, após a EC 103/2019, corresponde a uma cota familiar de 50% do valor da aposentadoria que o segurado recebia ou da que teria direito, acrescida de 10% por dependente, até o limite de 100%.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Nova regra de cálculo da pensão. Antes era 100% para o conjunto de dependentes; agora a estrutura é 50% + 10% por dependente."
+  },
+  {
+    "id": 394,
+    "category": "previdenciario",
+    "subcategory": "LOAS",
+    "text": "O critério de renda per capita inferior a 1/4 do salário mínimo para o BPC pode ser flexibilizado à luz do caso concreto, conforme entendimento consolidado em diversas decisões judiciais, embora a regra legal permaneça formalmente esse patamar.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O texto legal fala em 1/4 do salário mínimo. A jurisprudência, em muitos casos, admite análise ampliada da miserabilidade. Em prova objetiva, atenção ao que a banca considera (lei seca vs. jurisprudência)."
+  },
+  {
+    "id": 395,
+    "category": "previdenciario",
+    "subcategory": "Processo",
+    "text": "O INSS deve decidir o requerimento de benefício no prazo regulamentar, sob pena de efeitos jurídicos que podem incluir a contagem de valores desde a data do requerimento e a possibilidade de tutela de urgência.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Há prazos para análise. O descumprimento pode gerar consequências práticas e processuais em favor do segurado."
+  },
+  {
+    "id": 396,
+    "category": "constitucional",
+    "subcategory": "Direitos Fundamentais",
+    "text": "A casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 5º, XI, da CF. Exceções taxativas e a ressalva de que a ordem judicial, em regra, é para o período diurno."
+  },
+  {
+    "id": 397,
+    "category": "administrativo",
+    "subcategory": "Princípios",
+    "text": "O princípio da publicidade não é absoluto e admite restrições previstas em lei, inclusive para proteção de dados pessoais e da segurança da sociedade e do Estado.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Publicidade é a regra, mas há hipóteses legítimas de sigilo (LGPD, segurança nacional, investigações etc.)."
+  },
+  {
+    "id": 398,
+    "category": "etica",
+    "subcategory": "Deveres",
+    "text": "É dever do servidor público ser probo, reto, leal e justo, demonstrando toda a integridade do seu caráter, escolhendo sempre, quando estiver diante de duas opções, a melhor e a mais vantajosa para o bem comum.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Item clássico do Código de Ética. O interesse público orienta a escolha."
+  },
+  {
+    "id": 399,
+    "category": "portugues",
+    "subcategory": "Acentuação",
+    "text": "As paroxítonas terminadas em ditongo crescente (como 'história', 'águea' → 'água') são acentuadas, e o Novo Acordo manteve a acentuação de muitas dessas palavras.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Paroxítonas terminadas em ditongo (história, série, água) continuam acentuadas. O Acordo alterou principalmente ditongos abertos éi/ói em paroxítonas e outros casos específicos."
+  },
+  {
+    "id": 400,
+    "category": "logico",
+    "subcategory": "Conjuntos",
+    "text": "O conjunto vazio é subconjunto de qualquer conjunto, e a interseção de um conjunto com o vazio é o próprio conjunto vazio.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> ∅ ⊆ A para todo A; A ∩ ∅ = ∅. Propriedades fundamentais da teoria de conjuntos."
+  },
+  {
+    "id": 401,
+    "category": "informatica",
+    "subcategory": "Excel",
+    "text": "No Excel, uma referência mista como A$1 fixa apenas a linha, permitindo que a coluna mude ao copiar a fórmula horizontalmente.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O cifrão antes do número fixa a linha. A$1: coluna relativa, linha absoluta."
+  },
+  {
+    "id": 402,
+    "category": "previdenciario",
+    "subcategory": "Segurados",
+    "text": "O empregado de organismo oficial internacional ou estrangeiro em funcionamento no Brasil é segurado obrigatório do RGPS, salvo se houver acordo internacional em sentido contrário ou vínculo com regime próprio.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A legislação prevê filiação obrigatória em diversas hipóteses de organismos internacionais, com ressalvas de acordos e regimes próprios."
+  },
+  {
+    "id": 403,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "O auxílio-reclusão não será devido se o segurado estiver em liberdade, ainda que em cumprimento de pena em regime aberto ou semiaberto, conforme a sistemática atual.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A legislação vigente exige recolhimento em regime fechado. Regime aberto e semiaberto não geram direito ao auxílio-reclusão."
+  },
+  {
+    "id": 404,
+    "category": "previdenciario",
+    "subcategory": "Carência",
+    "text": "A carência do auxílio por incapacidade temporária é, em regra, de 12 contribuições mensais, dispensada nos casos de acidente de qualquer natureza ou de doença profissional ou do trabalho.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Regra geral de 12 contribuições (art. 25, I) e dispensa nos casos do art. 26, II."
+  },
+  {
+    "id": 405,
+    "category": "previdenciario",
+    "subcategory": "Custeio",
+    "text": "As alíquotas de contribuição do segurado empregado são aplicadas de forma progressiva sobre as faixas salariais, e o valor da contribuição é a soma das parcelas de cada faixa.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Modelo progressivo pós-EC 103. Não se aplica uma única alíquota sobre a totalidade do salário de contribuição."
+  },
+  {
+    "id": 406,
+    "category": "previdenciario",
+    "subcategory": "LOAS",
+    "text": "O BPC pode ser requerido e concedido a mais de um membro da mesma família, desde que cada um preencha individualmente os requisitos de idade ou deficiência e de renda per capita.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Não há proibição absoluta de dois BPCs na mesma família. Cada requerimento é analisado com base nos critérios individuais e no cálculo da renda familiar."
+  },
+  {
+    "id": 407,
+    "category": "previdenciario",
+    "subcategory": "Benefícios",
+    "text": "A aposentadoria especial exige comprovação da exposição a agentes nocivos químicos, físicos, biológicos ou associação de agentes prejudiciais à saúde ou à integridade física, durante o período exigido.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> A especialidade depende da efetiva exposição a agentes nocivos, comprovada por documentação técnica (PPP, LTCAT etc.)."
+  },
+  {
+    "id": 408,
+    "category": "previdenciario",
+    "subcategory": "Qualidade de segurado",
+    "text": "O período de graça do segurado facultativo é de 6 meses após a cessação das contribuições, prazo inferior ao do segurado obrigatório em geral.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 15, V, da Lei 8.213. O facultativo tem o menor período de graça (6 meses)."
+  },
+  {
+    "id": 409,
+    "category": "previdenciario",
+    "subcategory": "Dependentes",
+    "text": "A dependência econômica do cônjuge, da companheira, do companheiro e do filho é presumida, enquanto a dos demais dependentes deve ser comprovada.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 16, §4º, da Lei 8.213. Presunção de dependência para a classe I (cônjuge/companheiro e filhos); as demais classes exigem prova."
+  },
+  {
+    "id": 410,
+    "category": "previdenciario",
+    "subcategory": "Processo",
+    "text": "O CRPS é órgão colegiado integrante da estrutura do Ministério da Previdência/Previdência Social, responsável pelo julgamento de recursos contra decisões do INSS.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> O Conselho de Recursos da Previdência Social (CRPS) é a instância administrativa recursal das decisões previdenciárias do INSS."
+  },
+  {
+    "id": 411,
+    "category": "constitucional",
+    "subcategory": "Seguridade Social",
+    "text": "Nenhum benefício ou serviço da seguridade social poderá ser criado, majorado ou estendido sem a correspondente fonte de custeio total.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Art. 195, §5º, da CF. Princípio da contrapartida / prévia fonte de custeio."
+  },
+  {
+    "id": 412,
+    "category": "administrativo",
+    "subcategory": "Atos Administrativos",
+    "text": "A convalidação é possível apenas para vícios sanáveis, como a incompetência relativa, e opera com efeitos retroativos.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Vícios insanáveis (ex.: objeto ilícito) não se convalidam. Vícios sanáveis podem ser convalidados com efeitos ex tunc."
+  },
+  {
+    "id": 413,
+    "category": "etica",
+    "subcategory": "Princípios",
+    "text": "A função pública deve ser tida como exercício profissional e, portanto, se integra na vida particular de cada servidor público.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Item III do Código de Ética. A conduta privada reflete no conceito funcional."
+  },
+  {
+    "id": 414,
+    "category": "portugues",
+    "subcategory": "Sintaxe",
+    "text": "Em 'Vendem-se imóveis', a partícula 'se' é apassivadora e o verbo concorda com o sujeito paciente 'imóveis'.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Voz passiva sintética. 'Imóveis' é sujeito; daí o plural 'vendem-se'."
+  },
+  {
+    "id": 415,
+    "category": "logico",
+    "subcategory": "Proposições",
+    "text": "A proposição 'O INSS concede benefícios e o INSS não concede benefícios' é uma contradição.",
+    "answer": true,
+    "explanation": "<strong>Por que está CERTO:</strong> Contradição = sempre falsa. Afirmar p e ~p ao mesmo tempo é logicamente impossível."
   }
 ]
