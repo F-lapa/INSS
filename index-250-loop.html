@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INSS Quest — Treino Certo/Errado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg2: #111827;
+      --card: #1a2332;
+      --card-hover: #243044;
+      --primary: #38bdf8;
+      --primary-dark: #0ea5e9;
+      --primary-glow: rgba(56, 189, 248, 0.25);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --warning: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a3648;
+      --heart: #f43f5e;
+      --xp: #a78bfa;
+      --radius: 16px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 18, 32, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .logo { font-weight: 800; font-size: 1.2rem; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+    .stats { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 0.92rem; }
+    .stat { display: flex; align-items: center; gap: 4px; }
+    .stat.hearts { color: var(--heart); }
+    .stat.xp { color: var(--xp); }
+    .stat.streak { color: var(--warning); }
+
+    /* Screens */
+    .screen { display: none; padding: 16px; max-width: 520px; margin: 0 auto; min-height: calc(100dvh - 60px); padding-bottom: 90px; }
+    .screen.active { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Home */
+    .greeting { margin-bottom: 18px; }
+    .greeting h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 4px; }
+    .greeting p { color: var(--muted); font-size: 0.95rem; }
+
+    .daily-card {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%);
+      border-radius: 20px; padding: 22px; margin-bottom: 22px;
+      position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .daily-card::before {
+      content: ''; position: absolute; right: -30px; top: -30px;
+      width: 140px; height: 140px; background: rgba(255,255,255,0.12); border-radius: 50%;
+    }
+    .daily-card::after {
+      content: ''; position: absolute; right: 40px; bottom: -40px;
+      width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 50%;
+    }
+    .daily-card .badge-daily {
+      display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px;
+      border-radius: 99px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .daily-card h2 { font-size: 1.25rem; margin-bottom: 6px; position: relative; }
+    .daily-card p { font-size: 0.9rem; opacity: 0.92; margin-bottom: 16px; position: relative; line-height: 1.4; }
+    .daily-meta { display: flex; gap: 12px; margin-bottom: 16px; position: relative; flex-wrap: wrap; }
+    .daily-meta span {
+      background: rgba(0,0,0,0.2); padding: 5px 12px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 14px; font-weight: 800; font-size: 1rem;
+      border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; font-family: inherit;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: white; color: #0f172a; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .section-title {
+      font-size: 1.1rem; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .categories { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .cat-card:active { background: var(--card-hover); transform: scale(0.99); }
+    .cat-icon {
+      width: 50px; height: 50px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+    }
+    .cat-info { flex: 1; min-width: 0; }
+    .cat-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 3px; }
+    .cat-info p { font-size: 0.78rem; color: var(--muted); }
+    .progress-bar { height: 6px; background: #2a3648; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.45s ease; }
+    .cat-progress { font-size: 0.8rem; font-weight: 700; color: var(--muted); min-width: 40px; text-align: right; }
+
+    /* Lesson */
+    .lesson-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .back-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--card);
+      border: 1px solid var(--border); color: var(--text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem;
+    }
+    .lesson-progress { flex: 1; height: 12px; background: #2a3648; border-radius: 99px; overflow: hidden; }
+    .lesson-progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), #818cf8);
+      border-radius: 99px; transition: width 0.35s ease;
+    }
+
+    .question-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 26px 20px; margin-bottom: 20px; min-height: 200px;
+      display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .question-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: #2a3648; padding: 4px 11px; border-radius: 99px; font-weight: 700;
+    }
+    .badge.previdenciario { background: rgba(14,165,233,0.2); color: #7dd3fc; }
+    .question-text { font-size: 1.12rem; font-weight: 600; line-height: 1.55; flex: 1; }
+
+    .answer-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .answer-btn {
+      padding: 18px 12px; border-radius: 16px; font-size: 1.15rem; font-weight: 800;
+      border: 2px solid transparent; cursor: pointer; transition: all 0.18s; font-family: inherit;
+    }
+    .answer-btn.certo { background: var(--success-bg); color: var(--success); border-color: rgba(34,197,94,0.35); }
+    .answer-btn.errado { background: var(--danger-bg); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+    .answer-btn:active:not(:disabled) { transform: scale(0.96); }
+    .answer-btn:disabled { cursor: default; }
+    .answer-btn.selected-correct {
+      background: var(--success); color: white; border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.25);
+    }
+    .answer-btn.selected-wrong {
+      background: var(--danger); color: white; border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239,68,68,0.25);
+    }
+
+    .feedback {
+      display: none; border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      animation: fadeUp 0.3s ease;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--success-bg); border: 1px solid rgba(34,197,94,0.35); }
+    .feedback.wrong { background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.35); }
+    .feedback h4 { font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .feedback .explanation {
+      font-size: 0.92rem; line-height: 1.55; color: #cbd5e1;
+    }
+    .feedback .explanation strong { color: var(--text); }
+
+    .next-btn-wrap { display: none; }
+    .next-btn-wrap.show { display: block; }
+
+    /* Result */
+    .result-card { text-align: center; padding: 28px 16px; }
+    .result-icon { font-size: 4.2rem; margin-bottom: 10px; animation: bounceIn 0.5s ease; }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .result-card h2 { font-size: 1.65rem; margin-bottom: 6px; }
+    .result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 24px 0; }
+    .result-stat { background: var(--card); border-radius: 14px; padding: 16px 8px; border: 1px solid var(--border); }
+    .result-stat .value { font-size: 1.45rem; font-weight: 800; }
+    .result-stat .label { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 20px; padding: 26px;
+      max-width: 360px; width: 100%; text-align: center; border: 1px solid var(--border);
+    }
+    .modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 18, 32, 0.96); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 0.7rem; font-weight: 700; cursor: pointer;
+      padding: 4px 14px; border: none; background: none; font-family: inherit;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item span { font-size: 1.35rem; }
+    body.in-lesson .bottom-nav { display: none; }
+    body.in-lesson .screen { padding-bottom: 24px; }
+
+    /* Profile */
+    .profile-card {
+      background: var(--card); border-radius: 18px; padding: 22px; margin-bottom: 20px;
+      text-align: center; border: 1px solid var(--border);
+    }
+    .level-circle {
+      width: 92px; height: 92px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #818cf8);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px; font-size: 1.9rem; font-weight: 800;
+      box-shadow: 0 0 0 6px var(--primary-glow);
+    }
+    .xp-bar { height: 10px; background: #2a3648; border-radius: 99px; overflow: hidden; }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--xp), #c4b5fd); border-radius: 99px; transition: width 0.4s; }
+
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+    .text-muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Confetti-like particles for success */
+    .particles { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+    .particle {
+      position: absolute; width: 8px; height: 8px; border-radius: 2px;
+      animation: fall 1.2s ease forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">🛡️ INSS Quest</div>
+    <div class="stats">
+      <div class="stat hearts" id="heartsDisplay">❤️ 5</div>
+      <div class="stat xp" id="xpDisplay">⚡ 0</div>
+      <div class="stat streak" id="streakDisplay">🔥 0</div>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="greeting">
+      <h1>Olá! Vamos estudar? 👋</h1>
+      <p>Treino no formato Certo/Errado do Cebraspe</p>
+    </div>
+
+    <div class="daily-card">
+      <div class="badge-daily">DESAFIO DO DIA · 50 QUESTÕES</div>
+      <h2>🎯 Missão Diária Intensiva</h2>
+      <p>25 de Direito Previdenciário + 25 das demais matérias. Formato Cebraspe, com explicação completa a cada resposta.</p>
+      <div class="daily-meta">
+        <span>⚖️ 25 Previdenciário</span>
+        <span>📚 25 Outras</span>
+      </div>
+      <button class="btn btn-primary" id="btnDaily" onclick="startDailyChallenge()">Começar Desafio Diário</button>
+    </div>
+
+    <div class="section-title">
+      <span>Estudar por matéria</span>
+      <span class="text-muted" style="font-size:0.85rem" id="totalQuestionsLabel">0 questões</span>
+    </div>
+    <div class="categories" id="categoriesList"></div>
+  </div>
+
+  <!-- LESSON -->
+  <div id="screen-lesson" class="screen">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="confirmExitLesson()">←</button>
+      <div class="lesson-progress">
+        <div class="lesson-progress-fill" id="lessonProgressFill" style="width:0%"></div>
+      </div>
+      <div class="stat hearts" id="lessonHearts">❤️ 5</div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-meta">
+        <span class="badge" id="qCategory">—</span>
+        <span class="badge" id="qNumber">1/30</span>
+      </div>
+      <div class="question-text" id="questionText">Carregando...</div>
+    </div>
+
+    <div class="answer-buttons">
+      <button class="answer-btn certo" id="btnCerto" onclick="answer(true)">CERTO</button>
+      <button class="answer-btn errado" id="btnErrado" onclick="answer(false)">ERRADO</button>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <h4 id="feedbackTitle"></h4>
+      <div class="explanation" id="feedbackText"></div>
+    </div>
+
+    <div class="next-btn-wrap" id="nextBtnWrap">
+      <button class="btn btn-primary btn-block" id="nextBtn" onclick="nextQuestion()">Continuar</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon">🎉</div>
+      <h2 id="resultTitle">Desafio concluído!</h2>
+      <p class="text-muted" id="resultSubtitle">Bom trabalho</p>
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="value" id="resultCorrect">0</div>
+          <div class="label">Acertos</div>
+        </div>
+        <div class="result-stat">
+          <div class="value" id="resultXP">0</div>
+          <div class="label">XP</div>
+        </div>
+        <div class="result-stat">
+          <div class="value" id="resultAccuracy">0%</div>
+          <div class="label">Precisão</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="goHome()">Voltar ao início</button>
+      <button class="btn btn-secondary btn-block mt-12" onclick="restartSameLesson()">Continuar com novas questões</button>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="screen-profile" class="screen">
+    <div class="profile-card">
+      <div class="level-circle" id="levelDisplay">1</div>
+      <h2 style="font-size:1.3rem;margin-bottom:4px">Nível <span id="levelText">1</span></h2>
+      <p class="text-muted">Continue estudando para subir de nível</p>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+          <span>XP</span>
+          <span id="xpProgressText">0 / 100</span>
+        </div>
+        <div class="xp-bar"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="section-title">Estatísticas</div>
+    <div class="categories">
+      <div class="cat-card" style="cursor:default">
+        <div class="cat-icon" style="background:#2a3648">📊</div>
+        <div class="cat-info"><h3>Questões respondidas</h3><p id="statTotalAnswered">0</p></div>
+      </div>
+      <div class="cat-card" style="cursor:default">
+        <div class="cat-icon" style="background:#2a3648">✅</div>
+        <div class="cat-info"><h3>Taxa de acerto</h3><p id="statAccuracy">0%</p></div>
+      </div>
+      <div class="cat-card" style="cursor:default">
+        <div class="cat-icon" style="background:#2a3648">🔥</div>
+        <div class="cat-info"><h3>Maior streak</h3><p id="statBestStreak">0 dias</p></div>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-block mt-20" onclick="resetProgress()">Resetar progresso</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="home" onclick="showScreen('home')"><span>🏠</span>Início</button>
+    <button class="nav-item" data-screen="profile" onclick="showScreen('profile')"><span>👤</span>Perfil</button>
+  </nav>
+
+  <div class="modal-overlay" id="exitModal">
+    <div class="modal">
+      <h3>Sair da lição?</h3>
+      <p>Você perderá o progresso desta sessão.</p>
+      <button class="btn btn-danger btn-block" onclick="exitLesson()">Sair</button>
+      <button class="btn btn-secondary btn-block mt-12" onclick="closeExitModal()">Continuar</button>
+    </div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <script>
+    // ==================== BANCO DE PERGUNTAS (200) ====================
+    // Banco local (fallback se o Firestore estiver vazio ou offline)
+    const LOCAL_QUESTIONS = [
+      { id:1, category:"previdenciario", subcategory:"Seguridade Social", text:"A Seguridade Social compreende um conjunto integrado de ações de iniciativa dos Poderes Públicos e da sociedade, destinadas a assegurar os direitos relativos à saúde, à previdência e à assistência social.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Essa é a definição literal do art. 194 da Constituição Federal. A Seguridade Social é o sistema que reúne três áreas: Saúde, Previdência Social e Assistência Social. Ela não se confunde apenas com a Previdência (que exige contribuição). Entender essa distinção é fundamental para a prova do INSS." },
+      { id:2, category:"previdenciario", subcategory:"Seguridade Social", text:"A assistência social, para ter direito aos seus benefícios, exige contribuição prévia do beneficiário.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A Assistência Social é prestada a quem dela necessitar, <em>independentemente de contribuição</em> (art. 203 da CF). Já a Previdência Social é contributiva. Essa diferença entre os pilares da Seguridade cai muito em prova. O BPC/LOAS é o principal exemplo de benefício assistencial." },
+      { id:3, category:"previdenciario", subcategory:"Segurados", text:"São segurados obrigatórios do RGPS: o empregado, o empregado doméstico, o contribuinte individual, o trabalhador avulso e o segurado especial.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 11 da Lei 8.213/1991 lista exatamente essas cinco categorias de segurados obrigatórios. O facultativo não é obrigatório — ele se filia por vontade própria. Memorize: Empregado, Doméstico, Individual, Avulso e Especial." },
+      { id:4, category:"previdenciario", subcategory:"Segurados", text:"O segurado facultativo é aquele que, mesmo exercendo atividade remunerada vinculada ao RGPS, opta por não contribuir.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O facultativo é quem <em>não</em> exerce atividade remunerada que o enquadre como obrigatório e decide se filiar voluntariamente (art. 13 da Lei 8.213). Quem exerce atividade remunerada é, em regra, obrigatório e não pode simplesmente “optar” por não contribuir." },
+      { id:5, category:"previdenciario", subcategory:"Carência", text:"Período de carência é o número mínimo de contribuições mensais indispensáveis para que o beneficiário faça jus ao benefício.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Definição do art. 24 da Lei 8.213/1991. Carência ≠ tempo de contribuição. Carência é o número mínimo de contribuições pagas. Exemplos clássicos: 12 contribuições para auxílio por incapacidade temporária e 180 para aposentadoria por idade." },
+      { id:6, category:"previdenciario", subcategory:"Carência", text:"A pensão por morte exige carência de 12 contribuições mensais.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A pensão por morte é um dos benefícios que <em>independem de carência</em> (art. 26, I, da Lei 8.213). Também independem: auxílio-acidente, salário-família e salário-maternidade da empregada, avulsa e doméstica. Essa lista cai bastante." },
+      { id:7, category:"previdenciario", subcategory:"Carência", text:"O auxílio por incapacidade temporária (antigo auxílio-doença) exige, em regra, carência de 12 contribuições mensais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 25, I, da Lei 8.213. Regra geral: 12 contribuições. Exceções importantes: quando a incapacidade decorre de acidente de qualquer natureza ou de doença profissional/do trabalho, não há exigência de carência." },
+      { id:8, category:"previdenciario", subcategory:"Carência", text:"A aposentadoria por idade exige carência de 180 contribuições mensais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 25, II, da Lei 8.213. São 15 anos de contribuições (180 meses). Existe tabela de transição (art. 142) para quem já era filiado em 24/07/1991, com carência reduzida conforme o ano." },
+      { id:9, category:"previdenciario", subcategory:"Qualidade de segurado", text:"Mantém a qualidade de segurado, independentemente de contribuições, até 12 meses após a cessação das contribuições, quem deixar de exercer atividade remunerada abrangida pela Previdência Social.", answer:true, explanation:"<strong>Por que está CERTO:</strong> É o período de graça básico (art. 15, II, da Lei 8.213). Pode ser prorrogado para 24 meses se o segurado já tiver mais de 120 contribuições sem interrupção que cause perda da qualidade, e ainda há +12 meses em caso de desemprego comprovado." },
+      { id:10, category:"previdenciario", subcategory:"Qualidade de segurado", text:"O período de graça é prorrogado para até 24 meses se o segurado já tiver pago mais de 120 contribuições mensais sem interrupção que acarrete a perda da qualidade de segurado.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 15, §1º, da Lei 8.213. A lógica é proteger quem contribuiu por longo tempo. Memorize os prazos de graça: 12 meses (regra), 24 meses (+120 contribuições), +12 (desemprego), 6 meses (facultativo)." },
+      { id:11, category:"previdenciario", subcategory:"Benefícios", text:"O salário-maternidade é devido à segurada empregada, trabalhadora avulsa e empregada doméstica, independentemente de carência.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 26, VI, da Lei 8.213. Para essas categorias não há carência. Já a contribuinte individual, a facultativa e a segurada especial precisam de 10 contribuições. Duração padrão: 120 dias." },
+      { id:12, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-acidente é benefício de natureza indenizatória pago ao segurado quando, após a consolidação das lesões decorrentes de acidente de qualquer natureza, resultar sequelas que impliquem redução da capacidade para o trabalho que habitualmente exercia.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 86 da Lei 8.213. Características importantes: é indenizatório (não substitui o salário), equivale a 50% do salário de benefício, independe de carência e pode ser acumulado com o salário." },
+      { id:13, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-acidente exige carência de 12 contribuições mensais.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O auxílio-acidente independe de carência (art. 26, I). Basta a qualidade de segurado e a consolidação das lesões com redução da capacidade laborativa. É um dos benefícios “sem carência” mais cobrados." },
+      { id:14, category:"previdenciario", subcategory:"Reforma da Previdência", text:"A Emenda Constitucional nº 103/2019 extinguiu a aposentadoria por tempo de contribuição no Regime Geral de Previdência Social, criando regras de transição.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A EC 103/2019 acabou com a aposentadoria por tempo de contribuição pura no RGPS. Quem já estava no sistema ficou protegido por regras de transição (pontos, idade progressiva, pedágio 50% e 100%). Quem entrou depois segue as regras novas com idade mínima." },
+      { id:15, category:"previdenciario", subcategory:"Reforma da Previdência", text:"Após a EC 103/2019, a idade mínima para aposentadoria programada da mulher no RGPS é de 60 anos.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A idade mínima da mulher passou a ser <strong>62 anos</strong> e a do homem <strong>65 anos</strong> (art. 201 da CF). Existem regras de transição com idades menores para quem já era filiado. Não confunda com a regra antiga ou com regras de transição." },
+      { id:16, category:"previdenciario", subcategory:"Dependentes", text:"São dependentes do segurado: o cônjuge, a companheira, o companheiro e o filho não emancipado, de qualquer condição, menor de 21 anos ou inválido ou que tenha deficiência intelectual ou mental ou deficiência grave.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 16, I, da Lei 8.213 — Classe I de dependentes. A existência de dependente de qualquer classe exclui as classes seguintes. Filho até 21 anos (não emancipado) ou inválido/deficiente grave." },
+      { id:17, category:"previdenciario", subcategory:"Dependentes", text:"A existência de dependente de qualquer das classes exclui do direito às prestações os das classes seguintes.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 16, §1º, da Lei 8.213. Hierarquia: Classe I (cônjuge/companheiro e filhos) exclui Classe II (pais) e Classe III (irmão). Dentro da mesma classe, todos concorrem em igualdade." },
+      { id:18, category:"previdenciario", subcategory:"Custeio", text:"O salário de contribuição do empregado tem como limite mínimo o salário mínimo e como limite máximo o valor estabelecido anualmente (teto do RGPS).", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 28 da Lei 8.212. O salário de contribuição não pode ser inferior ao salário mínimo nem superior ao teto do RGPS (valor atualizado anualmente). Isso limita tanto a contribuição quanto o valor dos benefícios." },
+      { id:19, category:"previdenciario", subcategory:"Benefícios", text:"A aposentadoria por incapacidade permanente (antiga aposentadoria por invalidez) será devida ao segurado que, estando ou não em gozo de auxílio por incapacidade temporária, for considerado incapaz e insusceptível de reabilitação para o exercício de atividade que lhe garanta a subsistência.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 42 da Lei 8.213. Requisitos: qualidade de segurado + carência (em regra 12) + incapacidade total e permanente para qualquer atividade que garanta subsistência, sem possibilidade de reabilitação." },
+      { id:20, category:"previdenciario", subcategory:"LOAS", text:"O Benefício de Prestação Continuada (BPC/LOAS) é devido à pessoa com deficiência e ao idoso com 65 anos ou mais que comprovem não possuir meios de prover a própria manutenção nem de tê-la provida por sua família.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 20 da Lei 8.742/1993 (LOAS). É benefício assistencial (não previdenciário), pago pelo INSS, no valor de 1 salário mínimo. Não exige contribuição. Critério de renda: em regra 1/4 do salário mínimo per capita (com flexibilizações judiciais)." },
+      { id:21, category:"previdenciario", subcategory:"LOAS", text:"O BPC é benefício previdenciário e exige contribuição prévia do interessado.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O BPC é benefício <em>assistencial</em>, não previdenciário. Não exige nenhuma contribuição prévia. É pago a idosos (65+) e pessoas com deficiência em situação de miserabilidade. Essa confusão entre assistencial e previdenciário é pegadinha clássica." },
+      { id:22, category:"previdenciario", subcategory:"Segurados", text:"O diretor não empregado e o membro de conselho de administração de sociedade anônima são enquadrados como contribuintes individuais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 12, V, da Lei 8.212. Empresários, autônomos, diretores não empregados e membros de conselho de administração entram como contribuinte individual. Eles recolhem sobre o salário de contribuição com alíquotas próprias." },
+      { id:23, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-reclusão é devido aos dependentes do segurado de baixa renda recolhido à prisão em regime fechado.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Após a EC 103/2019 e alterações legais, o auxílio-reclusão destina-se aos dependentes do segurado de baixa renda que esteja recolhido em regime fechado. Não é devido em regime aberto ou semiaberto (conforme regras atuais)." },
+      { id:24, category:"previdenciario", subcategory:"Decadência", text:"É de dez anos o prazo de decadência de todo e qualquer direito ou ação do segurado ou beneficiário para a revisão do ato de concessão de benefício.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 103 da Lei 8.213. O prazo de 10 anos conta do dia primeiro do mês seguinte ao do recebimento da primeira prestação ou do dia em que o segurado tomou conhecimento da decisão indeferitória definitiva. Decadência ≠ prescrição." },
+      { id:25, category:"previdenciario", subcategory:"Benefícios", text:"A renda mensal do auxílio-acidente corresponde a 50% do salário de benefício.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 86, §1º, da Lei 8.213. É 50% do salário de benefício. Por ser indenizatório, pode ser recebido junto com o salário e não impede o retorno ao trabalho." },
+      { id:26, category:"previdenciario", subcategory:"Segurados", text:"O trabalhador avulso é aquele que presta serviço a diversas empresas, sem vínculo empregatício, com a intermediação obrigatória do sindicato ou do órgão gestor de mão de obra.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Conceito clássico de trabalhador avulso (ex.: estivadores, trabalhadores portuários). A intermediação do sindicato ou OGMO é característica essencial. É segurado obrigatório." },
+      { id:27, category:"previdenciario", subcategory:"Reforma da Previdência", text:"A EC 103/2019 estabeleceu idade mínima de 55 anos para a aposentadoria especial de 15 anos de atividade especial.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Após a reforma: 55 anos (15 anos de especial), 58 anos (20 anos) e 60 anos (25 anos). Além do tempo de exposição a agentes nocivos, passou a ser exigida idade mínima." },
+      { id:28, category:"previdenciario", subcategory:"Custeio", text:"A empresa é obrigada a arrecadar as contribuições dos segurados empregados e trabalhadores avulsos a seu serviço e recolhê-las, juntamente com as contribuições a seu cargo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 30, I, da Lei 8.212. A empresa é responsável tributária: desconta do empregado e recolhe junto com a parte patronal. O prazo geral é até o dia 20 do mês seguinte." },
+      { id:29, category:"previdenciario", subcategory:"Reforma da Previdência", text:"Após a EC 103/2019, o cálculo da aposentadoria programada no RGPS passou a considerar a média de 100% dos salários de contribuição desde julho de 1994.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Antes da reforma a média era dos 80% maiores salários. Depois da EC 103 passou a ser a média de <em>todos</em> os salários de contribuição (100%) desde julho/1994, o que em geral reduz o valor do benefício." },
+      { id:30, category:"previdenciario", subcategory:"LOAS", text:"Para fins de BPC, considera-se incapaz de prover a manutenção da pessoa com deficiência ou idosa a família cuja renda mensal per capita seja inferior a 1/4 (um quarto) do salário mínimo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Critério legal do art. 20, §3º, da LOAS. Na prática, o Judiciário tem admitido flexibilização desse critério em alguns casos (análise do caso concreto), mas a regra legal continua sendo 1/4 do salário mínimo." },
+      { id:31, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-acidente será devido a partir do dia seguinte ao da cessação do auxílio por incapacidade temporária.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 86, §2º, da Lei 8.213. Sequência lógica: auxílio por incapacidade temporária → consolidação das lesões com sequela → cessação do auxílio-doença → início do auxílio-acidente no dia seguinte." },
+      { id:32, category:"previdenciario", subcategory:"Qualidade de segurado", text:"O período de graça do segurado facultativo é de até 6 meses após a cessação das contribuições.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 15, V, da Lei 8.213. O facultativo tem o menor período de graça (6 meses). Por isso precisa ficar atento para não perder a qualidade de segurado." },
+      { id:33, category:"previdenciario", subcategory:"Benefícios", text:"A reabilitação profissional é serviço prestado pelo INSS visando proporcionar os meios para a reeducação ou readaptação profissional do segurado incapacitado.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 89 da Lei 8.213. É um serviço (não um benefício em dinheiro). O segurado em gozo de auxílio por incapacidade temporária pode ser obrigado a participar do processo de reabilitação." },
+      { id:34, category:"previdenciario", subcategory:"Custeio", text:"A alíquota de contribuição do segurado empregado é progressiva, conforme a faixa salarial, após a EC 103/2019.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Após a reforma as alíquotas passaram a ser progressivas: 7,5%, 9%, 12% e 14%, aplicadas de forma progressiva sobre as faixas do salário de contribuição (não mais alíquota única sobre todo o valor)." },
+      { id:35, category:"previdenciario", subcategory:"Benefícios", text:"O valor da renda mensal da pensão por morte, após a EC 103/2019, corresponde a uma cota familiar de 50% do valor da aposentadoria que o segurado recebia ou daquela a que teria direito, acrescida de cotas de 10% por dependente, até o máximo de 100%.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Nova regra da pensão por morte. Antes era 100% para o conjunto de dependentes. Agora começa em 50% + 10% por dependente. Exemplo: 1 dependente = 60%; 2 = 70%; ... até 100% com 5 ou mais." },
+      { id:36, category:"previdenciario", subcategory:"Carência", text:"Independem de carência a pensão por morte, o auxílio-acidente, o salário-família e o salário-maternidade da segurada empregada, trabalhadora avulsa e empregada doméstica.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Lista do art. 26 da Lei 8.213. Memorize os benefícios sem carência — é assunto de alta incidência em provas do INSS." },
+      { id:37, category:"previdenciario", subcategory:"Segurados", text:"O empregador doméstico é equiparado a empresa para fins previdenciários.", answer:true, explanation:"<strong>Por que está CERTO:</strong> No conceito previdenciário, o empregador doméstico é equiparado a empresa. Ele tem obrigações de recolhimento (parte patronal + FGTS + seguro) sobre a remuneração do empregado doméstico." },
+      { id:38, category:"previdenciario", subcategory:"Benefícios", text:"O segurado em gozo de auxílio por incapacidade temporária é obrigado a submeter-se a exame médico a cargo da Previdência Social e a processo de reabilitação profissional.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 101 da Lei 8.213. A recusa injustificada pode levar à suspensão do benefício. O INSS tem o poder-dever de acompanhar a incapacidade e a reabilitação." },
+      { id:39, category:"previdenciario", subcategory:"LOAS", text:"O BPC pode ser pago a mais de um membro da mesma família, desde que atendidos os critérios individuais de elegibilidade.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Não existe proibição absoluta. Cada requerente é analisado de forma individual quanto aos requisitos (idade/deficiência + renda per capita). É possível, por exemplo, dois idosos da mesma família receberem o BPC." },
+      { id:40, category:"previdenciario", subcategory:"Benefícios", text:"A renda mensal do benefício de prestação continuada não poderá ser inferior ao salário mínimo, ressalvado o auxílio-acidente.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Garantia constitucional (art. 201, §2º) e legal. O auxílio-acidente é a principal ressalva, pois corresponde a 50% do salário de benefício e pode ficar abaixo do mínimo." },
+      { id:41, category:"previdenciario", subcategory:"Segurados", text:"O ministro de confissão religiosa é enquadrado como contribuinte individual.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 12, V, 'c', da Lei 8.212. Padres, pastores, rabinos etc., quando remunerados, são contribuintes individuais." },
+      { id:42, category:"previdenciario", subcategory:"Segurados", text:"O aposentado pelo RGPS que voltar a exercer atividade abrangida por este regime é segurado obrigatório em relação a essa atividade.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 11, §3º, da Lei 8.213. O aposentado que volta a trabalhar continua obrigado a contribuir em relação à nova atividade. Não há isenção automática." },
+      { id:43, category:"previdenciario", subcategory:"Benefícios", text:"Em caso de parto antecipado, a segurada tem direito aos 120 dias de salário-maternidade, independentemente do tempo de gestação.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O salário-maternidade é de 120 dias mesmo em parto prematuro. O que importa é o parto (ou adoção), não o tempo de gestação." },
+      { id:44, category:"previdenciario", subcategory:"Custeio", text:"A contribuição patronal sobre a folha de pagamento tem alíquota básica de 20% para a maioria das empresas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 22, I, da Lei 8.212. Alíquota básica de 20% sobre a folha, além do GILRAT (antigo SAT) e contribuições para terceiros (quando aplicável). Existem regimes especiais e desonerações." },
+      { id:45, category:"previdenciario", subcategory:"Benefícios", text:"A aposentadoria especial exige, além do tempo de atividade especial, o cumprimento de idade mínima após a EC 103/2019.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Uma das grandes mudanças da reforma. Antes bastava o tempo de exposição (15, 20 ou 25 anos). Agora também se exige idade mínima (55, 58 ou 60 anos, conforme o tempo de especial)." },
+
+      // CONSTITUCIONAL
+      { id:46, category:"constitucional", subcategory:"Direitos Fundamentais", text:"Ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 5º, II, da CF — princípio da legalidade. No direito privado vale a autonomia da vontade; no direito público o administrador só pode fazer o que a lei autoriza." },
+      { id:47, category:"constitucional", subcategory:"Direitos Fundamentais", text:"A casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 5º, XI, da CF. Memorize as exceções: flagrante, desastre, socorro, ou ordem judicial (esta última só durante o dia)." },
+      { id:48, category:"constitucional", subcategory:"Seguridade Social", text:"A Seguridade Social será financiada por toda a sociedade, de forma direta e indireta, nos termos da lei, mediante recursos provenientes dos orçamentos da União, dos Estados, do Distrito Federal e dos Municípios, e das contribuições sociais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 195 da CF. O financiamento é tripartite e diversificado: orçamentos públicos + contribuições sociais (empregador, trabalhador, sobre receita/lucro etc.)." },
+      { id:49, category:"constitucional", subcategory:"Administração Pública", text:"A Administração Pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, caput, da CF. O famoso LIMPE: Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência. A eficiência foi incluída pela EC 19/1998." },
+      { id:50, category:"constitucional", subcategory:"Servidores", text:"É garantido ao servidor público civil o direito à livre associação sindical.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, VI, da CF. O servidor civil tem direito à sindicalização. Já o direito de greve depende de lei específica (art. 37, VII)." },
+      { id:51, category:"constitucional", subcategory:"Servidores", text:"A estabilidade do servidor nomeado para cargo de provimento efetivo é adquirida após 3 anos de efetivo exercício.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 41 da CF. Após 3 anos de efetivo exercício (e avaliação especial de desempenho) o servidor adquire estabilidade. Antes era 2 anos; a EC 19/1998 alterou para 3." },
+      { id:52, category:"constitucional", subcategory:"Administração Pública", text:"Os cargos, empregos e funções públicas são acessíveis exclusivamente aos brasileiros natos.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Art. 37, I, da CF: são acessíveis aos brasileiros que preencham os requisitos e, na forma da lei, aos estrangeiros. Não é exclusivo de brasileiros natos (exceto alguns cargos privativos, como Presidente da República)." },
+      { id:53, category:"constitucional", subcategory:"Direitos Sociais", text:"São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância, e a assistência aos desamparados.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 6º da CF. Lista dos direitos sociais. A previdência social e a assistência aos desamparados aparecem expressamente, o que reforça a importância da Seguridade Social." },
+      { id:54, category:"constitucional", subcategory:"Seguridade Social", text:"A Constituição estabelece que nenhum benefício ou serviço da seguridade social poderá ser criado, majorado ou estendido sem a correspondente fonte de custeio total.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 195, §5º, da CF. Princípio da contrapartida / prévia fonte de custeio. Impede a criação de benefícios sem recursos definidos." },
+      { id:55, category:"constitucional", subcategory:"Administração Pública", text:"O prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, III, da CF. Máximo de 2 anos + 1 prorrogação de igual período (total até 4 anos)." },
+
+      // ADMINISTRATIVO
+      { id:56, category:"administrativo", subcategory:"Princípios", text:"O princípio da legalidade determina que o administrador público só pode fazer o que a lei autoriza ou determina.", answer:true, explanation:"<strong>Por que está CERTO:</strong> No Direito Administrativo a legalidade é estrita: enquanto o particular pode fazer tudo que a lei não proíbe, o administrador só pode atuar quando a lei autoriza ou determina." },
+      { id:57, category:"administrativo", subcategory:"Atos Administrativos", text:"Os atos administrativos possuem os atributos da presunção de legitimidade, imperatividade, exigibilidade e autoexecutoriedade.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Atributos clássicos. A presunção de legitimidade é relativa (admite prova em contrário). Autoexecutoriedade permite que a Administração execute o ato sem precisar do Judiciário em certos casos." },
+      { id:58, category:"administrativo", subcategory:"Atos Administrativos", text:"A presunção de legitimidade dos atos administrativos é absoluta e não admite prova em contrário.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A presunção é relativa (juris tantum). O interessado pode provar a ilegalidade ou falsidade do ato. Se fosse absoluta, não haveria controle de legalidade." },
+      { id:59, category:"administrativo", subcategory:"Poderes", text:"O poder de polícia é a atividade do Estado consistente em limitar ou disciplinar direito, interesse ou liberdade, regulando a prática de ato ou a abstenção de fato, em razão de interesse público.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Conceito clássico de poder de polícia. Exemplos: fiscalização sanitária, trânsito, posturas municipais. Tem os atributos da discricionariedade, autoexecutoriedade e coercibilidade (em regra)." },
+      { id:60, category:"administrativo", subcategory:"Servidores", text:"A Lei nº 8.112/1990 dispõe sobre o regime jurídico dos servidores públicos civis da União, das autarquias e das fundações públicas federais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> É o estatuto dos servidores públicos federais. Aplica-se a servidores da União, autarquias e fundações públicas federais. Estados e municípios têm seus próprios estatutos." },
+      { id:61, category:"administrativo", subcategory:"Atos Administrativos", text:"A anulação do ato administrativo é a retirada do ato por motivo de ilegalidade e possui efeitos retroativos (ex tunc).", answer:true, explanation:"<strong>Por que está CERTO:</strong> Anulação = vício de legalidade → efeitos retroativos (como se o ato nunca tivesse existido). Já a revogação é por conveniência/oportunidade e tem efeitos prospectivos (ex nunc)." },
+      { id:62, category:"administrativo", subcategory:"Atos Administrativos", text:"A revogação do ato administrativo ocorre por motivo de conveniência e oportunidade e possui efeitos prospectivos (ex nunc).", answer:true, explanation:"<strong>Por que está CERTO:</strong> Revogação é discricionária e só vale para o futuro. Não se revoga ato vinculado nem ato que já gerou direito adquirido." },
+      { id:63, category:"administrativo", subcategory:"Responsabilidade", text:"As pessoas jurídicas de direito público e as de direito privado prestadoras de serviços públicos responderão pelos danos que seus agentes, nessa qualidade, causarem a terceiros, assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, §6º, da CF. Responsabilidade objetiva do Estado (teoria do risco administrativo). O Estado responde independentemente de culpa; depois pode cobrar do agente se este agiu com dolo ou culpa." },
+      { id:64, category:"administrativo", subcategory:"Licitação", text:"A Lei nº 14.133/2021 é a nova Lei de Licitações e Contratos Administrativos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Substituiu gradualmente a Lei 8.666/1993. Modalidades atuais: pregão, concorrência, concurso, leilão e diálogo competitivo." },
+      { id:65, category:"administrativo", subcategory:"Princípios", text:"O princípio da impessoalidade veda a promoção pessoal de autoridades ou servidores públicos em atos, programas e obras públicas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Decorre do art. 37, §1º, da CF. A publicidade dos atos deve ter caráter educativo/informativo, sem nomes, símbolos ou imagens que caracterizem promoção pessoal." },
+
+      // ÉTICA
+      { id:66, category:"etica", subcategory:"Código de Ética", text:"O Decreto nº 1.171/1994 aprova o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal.", answer:true, explanation:"<strong>Por que está CERTO:</strong> É o principal diploma de ética do servidor federal. Vale a pena conhecer os deveres e as vedações mais cobrados em prova." },
+      { id:67, category:"etica", subcategory:"Deveres", text:"É dever do servidor público ser probo, reto, leal e justo, demonstrando toda a integridade do seu caráter, escolhendo sempre, quando estiver diante de duas opções, a melhor e a mais vantajosa para o bem comum.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item XIV do Código de Ética. A escolha deve privilegiar o interesse público, não o interesse pessoal ou de terceiros." },
+      { id:68, category:"etica", subcategory:"Vedações", text:"É vedado ao servidor público o uso do cargo ou função, facilidades, amizades, tempo, posição e influências, para obter qualquer favorecimento, para si ou para outrem.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Vedação clássica. Usar o cargo para obter vantagens é infração ética e pode configurar improbidade ou crime." },
+      { id:69, category:"etica", subcategory:"Vedações", text:"É permitido ao servidor público retirar da repartição pública, sem estar legalmente autorizado, qualquer documento, livro ou bem pertencente ao patrimônio público.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> É vedação expressa no Código de Ética. Documentos e bens públicos só podem sair da repartição com autorização legal." },
+      { id:70, category:"etica", subcategory:"Princípios", text:"A dignidade, o decoro, o zelo, a eficácia e a consciência dos princípios morais são primados maiores que devem nortear o servidor público.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Caput do Código de Ética. Esses valores orientam toda a conduta do servidor, dentro e fora da repartição." },
+      { id:71, category:"etica", subcategory:"Deveres", text:"É dever do servidor comunicar imediatamente a seus superiores todo e qualquer ato ou fato contrário ao interesse público, exigindo as providências cabíveis.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O servidor não pode se calar diante de irregularidades. Deve comunicar e cobrar providências." },
+      { id:72, category:"etica", subcategory:"Vedações", text:"É vedado ao servidor público usar informações privilegiadas obtidas no âmbito interno de seu serviço em benefício próprio ou de terceiros.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Uso de informação privilegiada é vedação ética e pode configurar crime ou improbidade." },
+      { id:73, category:"etica", subcategory:"Comissão de Ética", text:"A Comissão de Ética pode aplicar a pena de censura ao servidor público.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A censura é a penalidade ética prevista. Não se confunde com as penalidades disciplinares da Lei 8.112 (advertência, suspensão, demissão etc.)." },
+      { id:74, category:"etica", subcategory:"Princípios", text:"A função pública deve ser tida como exercício profissional e, portanto, se integra na vida particular de cada servidor público. Assim, os fatos e atos verificados na conduta do dia a dia em sua vida privada poderão acrescer ou diminuir o seu bom conceito na vida funcional.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item III do Código de Ética. A vida privada do servidor pode refletir na avaliação de sua conduta funcional." },
+      { id:75, category:"etica", subcategory:"Deveres", text:"É dever do servidor público ser assíduo e frequente ao serviço, na certeza de que sua ausência provoca danos ao trabalho ordenado, refletindo negativamente em todo o sistema.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Assiduidade e pontualidade são deveres éticos e também funcionais (Lei 8.112)." },
+
+      // PORTUGUÊS
+      { id:76, category:"portugues", subcategory:"Concordância", text:"Na frase 'Houve muitas irregularidades no processo', o verbo 'houve' está corretamente no singular.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O verbo 'haver' no sentido de 'existir' é impessoal e fica sempre no singular. O correto é 'houve irregularidades', nunca 'houveram irregularidades'." },
+      { id:77, category:"portugues", subcategory:"Crase", text:"Em 'O segurado foi à agência do INSS', o uso da crase está correto.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Verbo 'ir' (que exige preposição 'a') + artigo 'a' da palavra feminina 'agência' = à. Regra clássica de crase." },
+      { id:78, category:"portugues", subcategory:"Concordância", text:"Em 'Fazem dois anos que ele se aposentou', a forma verbal 'fazem' está correta.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O verbo 'fazer' indicando tempo decorrido é impessoal e fica no singular: 'Faz dois anos'. Mesma lógica do 'haver' no sentido de existir." },
+      { id:79, category:"portugues", subcategory:"Sintaxe", text:"Em 'Precisa-se de servidores', a partícula 'se' é índice de indeterminação do sujeito.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Com verbo transitivo indireto + se, o sujeito é indeterminado. Diferente de 'Vendem-se casas' (voz passiva sintética, em que 'casas' é sujeito)." },
+      { id:80, category:"portugues", subcategory:"Sintaxe", text:"Em 'Vende-se casas', a concordância está correta.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O correto é 'Vendem-se casas'. Aqui o 'se' é partícula apassivadora e 'casas' é o sujeito, por isso o verbo concorda no plural." },
+      { id:81, category:"portugues", subcategory:"Regência", text:"O verbo 'assistir' no sentido de 'presenciar' é transitivo indireto e exige a preposição 'a'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 'Assistiu ao julgamento', 'assistiu à reunião'. No sentido de 'prestar assistência' é transitivo direto: 'O médico assistiu o paciente'." },
+      { id:82, category:"portugues", subcategory:"Pontuação", text:"Não se usa vírgula entre o sujeito e o predicado.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Regra geral: sujeito e predicado não são separados por vírgula. Exceção: quando há expressões intercaladas (explicativas, por exemplo)." },
+      { id:83, category:"portugues", subcategory:"Acentuação", text:"As paroxítonas terminadas em 'ão' são acentuadas, como em 'órgão' e 'sótão'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Paroxítonas terminadas em ão(s), ã(s), ão, etc. são acentuadas. Exemplos: órgão, sótão, bênção, órfão." },
+      { id:84, category:"portugues", subcategory:"Classes de palavras", text:"Na oração 'Ele estudou bastante', a palavra 'bastante' é advérbio.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 'Bastante' modificando verbo é advérbio (invariável). Quando modifica substantivo vira pronome/adjetivo e varia: 'bastantes motivos'." },
+      { id:85, category:"portugues", subcategory:"Interpretação", text:"Texto dissertativo-argumentativo tem como objetivo principal defender um ponto de vista com base em argumentos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Característica central do texto dissertativo-argumentativo: tese + argumentos. Diferente do narrativo (conta fatos) e do injuntivo (orienta ações)." },
+
+      // RACIOCÍNIO LÓGICO
+      { id:86, category:"logico", subcategory:"Negação", text:"A negação de 'Todo segurado tem direito a benefício' é 'Nenhum segurado tem direito a benefício'.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A negação de 'Todo A é B' é 'Algum A não é B' (existe pelo menos um A que não é B). 'Nenhum A é B' é a negação de 'Algum A é B'." },
+      { id:87, category:"logico", subcategory:"Negação", text:"A negação de 'Se chove, então a rua fica molhada' é 'Chove e a rua não fica molhada'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Negação de p → q é p ∧ ~q. Mantém o antecedente e nega o consequente. Essa equivalência cai muito em prova." },
+      { id:88, category:"logico", subcategory:"Equivalências", text:"A proposição 'p → q' é equivalente a '~q → ~p'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> É a contrapositiva. Se 'Se estudar, então passa' é equivalente a 'Se não passou, então não estudou'." },
+      { id:89, category:"logico", subcategory:"Equivalências", text:"A proposição 'p → q' é equivalente a '~p ∨ q'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Equivalência clássica da condicional. 'Se p então q' = 'não p ou q'." },
+      { id:90, category:"logico", subcategory:"Tabelas-verdade", text:"A conjunção (p ∧ q) é verdadeira somente quando ambas as proposições p e q são verdadeiras.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Tabela da conjunção (E): só é V quando os dois lados são V. Nos demais casos é F." },
+      { id:91, category:"logico", subcategory:"Tabelas-verdade", text:"A disjunção inclusiva (p ∨ q) é falsa somente quando ambas as proposições são falsas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Tabela do OU inclusivo: só é F quando os dois lados são F. Se pelo menos um for V, a disjunção é V." },
+      { id:92, category:"logico", subcategory:"Porcentagem", text:"Aumentar um valor em 20% e depois reduzir 20% sobre o novo valor retorna ao valor original.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> 1,20 × 0,80 = 0,96. O valor final fica 4% menor que o original. Pegadinha clássica de porcentagem." },
+      { id:93, category:"logico", subcategory:"Conjuntos", text:"Se A está contido em B e B está contido em C, então A está contido em C.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Propriedade transitiva da inclusão de conjuntos. Se todo elemento de A está em B e todo de B está em C, então todo de A está em C." },
+      { id:94, category:"logico", subcategory:"Negação", text:"A negação de 'Algum segurado é aposentado' é 'Nenhum segurado é aposentado'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Negação de 'Algum A é B' = 'Nenhum A é B' (ou 'Todo A não é B')." },
+      { id:95, category:"logico", subcategory:"Proposições", text:"A proposição 'O número 7 é par ou o número 7 é ímpar' é uma tautologia.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Tautologia é proposição sempre verdadeira. Um número ou é par ou é ímpar — não há terceira possibilidade nesse contexto." },
+
+      // INFORMÁTICA
+      { id:96, category:"informatica", subcategory:"Windows", text:"No Windows, a combinação de teclas Ctrl + C é usada para copiar e Ctrl + V para colar.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Atalhos universais. Ctrl+C (copiar), Ctrl+X (recortar), Ctrl+V (colar), Ctrl+Z (desfazer)." },
+      { id:97, category:"informatica", subcategory:"Windows", text:"A combinação Alt + F4 fecha a janela ou aplicativo ativo no Windows.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Alt+F4 é o atalho clássico para fechar o programa em primeiro plano." },
+      { id:98, category:"informatica", subcategory:"Excel", text:"No Microsoft Excel, a função =SOMA(A1:A10) soma os valores do intervalo de A1 até A10.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Função básica de soma. O intervalo A1:A10 inclui todas as células de A1 até A10." },
+      { id:99, category:"informatica", subcategory:"Excel", text:"No Excel, a referência $A$1 é uma referência relativa.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> $A$1 é referência <em>absoluta</em> (linha e coluna fixas). Referência relativa seria A1. Mista seria $A1 ou A$1." },
+      { id:100, category:"informatica", subcategory:"Internet", text:"HTTPS utiliza criptografia para proteger a comunicação entre o cliente e o servidor.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O 'S' de HTTPS significa Secure. Usa certificado SSL/TLS para criptografar os dados trocados entre navegador e servidor." },
+      { id:101, category:"informatica", subcategory:"Segurança", text:"Phishing é uma técnica de engenharia social que busca obter dados sensíveis se passando por entidade confiável.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Phishing = “pescaria” de dados. E-mails ou sites falsos que imitam bancos, órgãos públicos etc. para roubar senhas e informações." },
+      { id:102, category:"informatica", subcategory:"Segurança", text:"Um firewall serve exclusivamente para aumentar a velocidade da conexão com a internet.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Firewall controla o tráfego de rede com base em regras de segurança (permite ou bloqueia conexões). Não tem função de acelerar a internet." },
+      { id:103, category:"informatica", subcategory:"Segurança", text:"Ransomware é um tipo de malware que criptografa os arquivos da vítima e exige pagamento de resgate.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Ransomware “sequestra” os arquivos, criptografa e só libera mediante pagamento (geralmente em criptomoeda). Backup atualizado é a melhor defesa." },
+      { id:104, category:"informatica", subcategory:"Windows", text:"No Windows Explorer, a tecla F2 permite renomear o arquivo ou pasta selecionada.", answer:true, explanation:"<strong>Por que está CERTO:</strong> F2 é o atalho padrão para renomear no Windows." },
+      { id:105, category:"informatica", subcategory:"Internet", text:"URL significa Uniform Resource Locator e indica o endereço de um recurso na web.", answer:true, explanation:"<strong>Por que está CERTO:</strong> URL é o endereço completo de uma página ou recurso (ex.: https://www.gov.br/inss)." },
+
+      // Mais algumas de Previdenciário para garantir volume no daily
+      { id:106, category:"previdenciario", subcategory:"Benefícios", text:"O salário-maternidade da segurada especial é de um salário mínimo, desde que comprove o exercício de atividade rural no período exigido.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A segurada especial tem direito ao salário-maternidade no valor de um salário mínimo, mediante comprovação da atividade rural (não necessariamente com recolhimentos)." },
+      { id:107, category:"previdenciario", subcategory:"Segurados", text:"O síndico de condomínio, quando remunerado, é enquadrado como contribuinte individual.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Quando recebe remuneração pelo exercício da função, o síndico é contribuinte individual. Se não for remunerado, não há filiação obrigatória por essa atividade." },
+      { id:108, category:"previdenciario", subcategory:"Benefícios", text:"A aposentadoria por idade do trabalhador rural exige comprovação de atividade rural no período imediatamente anterior ao requerimento, conforme regras específicas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O trabalhador rural tem regras próprias de comprovação de atividade (documentos e início de prova material), e a carência pode ser cumprida com o tempo de atividade rural." },
+      { id:109, category:"previdenciario", subcategory:"Custeio", text:"As contribuições previdenciárias não recolhidas nos prazos previstos na legislação serão acrescidas de multa e juros de mora.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O atraso gera multa e juros. A empresa que deixa de recolher as contribuições descontadas dos empregados pratica conduta grave (pode configurar crime)." },
+      { id:110, category:"previdenciario", subcategory:"Qualidade de segurado", text:"Para o segurado acometido de doença de segregação compulsória, o período de graça é mantido enquanto perdurar a segregação.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 15, IV, da Lei 8.213. Proteção especial para quem está isolado por doença de segregação compulsória." },
+      { id:111, category:"previdenciario", subcategory:"Benefícios", text:"O valor do auxílio-reclusão é calculado com base no salário de benefício do segurado preso, observando o limite de baixa renda.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Além da qualidade de segurado e do regime fechado, há o requisito de baixa renda do segurado (limite atualizado periodicamente)." },
+      { id:112, category:"previdenciario", subcategory:"Segurados", text:"O brasileiro civil que presta serviços à União no exterior, em repartições oficiais brasileiras, é segurado obrigatório na condição de empregado.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 11, I, 'e', da Lei 8.213. Quem trabalha em embaixadas/consulados brasileiros no exterior, na condição de civil, é empregado do RGPS." },
+      { id:113, category:"previdenciario", subcategory:"Benefícios", text:"O período de carência da aposentadoria por idade pode ser reduzido conforme a tabela progressiva prevista na legislação para segurados já filiados em 1991.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 142 da Lei 8.213 traz tabela de transição de carência conforme o ano em que o segurado implementou as condições. Protege quem já estava no sistema." },
+      { id:114, category:"previdenciario", subcategory:"LOAS", text:"Para o cálculo da renda per capita familiar do BPC, entram os rendimentos do solicitante e de todos os membros da família que vivam sob o mesmo teto.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O conceito de família para o BPC considera as pessoas que vivem sob o mesmo teto. A renda é somada e dividida pelo número de membros para obter a per capita." },
+      { id:115, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-reclusão não será devido enquanto o segurado estiver em liberdade, mesmo que em regime aberto.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A legislação atual exige recolhimento à prisão em regime fechado. Regime aberto ou semiaberto não geram direito ao auxílio-reclusão." },
+
+      // ========== LOTE NOVO — perguntas inéditas ==========
+      { id:116, category:"previdenciario", subcategory:"Segurados", text:"O segurado especial que deixa de exercer atividade rural e passa a exercer atividade urbana como empregado continua enquadrado como segurado especial enquanto mantiver a propriedade rural.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Ao passar a exercer atividade urbana como empregado, ele deixa de ser segurado especial e passa a ser segurado empregado. A manutenção da propriedade rural, por si só, não preserva a condição de segurado especial se a atividade principal deixa de ser a agropecuária em regime de economia familiar." },
+      { id:117, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio por incapacidade temporária pode ser concedido mesmo sem a realização de perícia médica, desde que o segurado apresente atestado médico particular.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Em regra, a concessão do auxílio por incapacidade temporária depende de avaliação pericial realizada pelo INSS (ou por convênio). O atestado particular sozinho não substitui a perícia, salvo hipóteses excepcionais previstas em lei ou regulamentação específica (ex.: alguns períodos de pandemia ou regras temporárias)." },
+      { id:118, category:"previdenciario", subcategory:"Carência", text:"Para o salário-maternidade da contribuinte individual, a carência exigida é de 10 contribuições mensais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 25, III, da Lei 8.213/1991. A contribuinte individual, a facultativa e a segurada especial precisam de 10 contribuições. Já a empregada, a avulsa e a doméstica independem de carência." },
+      { id:119, category:"previdenciario", subcategory:"Benefícios", text:"A aposentadoria por incapacidade permanente será devida a partir do dia imediato ao da cessação do auxílio por incapacidade temporária, quando convertida.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Quando o auxílio por incapacidade temporária é transformado em aposentadoria por incapacidade permanente, o benefício começa no dia seguinte à cessação do auxílio. Isso evita intervalo sem cobertura." },
+      { id:120, category:"previdenciario", subcategory:"Segurados", text:"O trabalhador rural contratado por prazo determinado para trabalho de natureza eventual é enquadrado como segurado especial.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O trabalhador rural eventual (bóia-fria, diarista) é, em regra, enquadrado como contribuinte individual ou, conforme a situação, empregado. O segurado especial é aquele que exerce atividade agropecuária em regime de economia familiar, sem empregados permanentes." },
+      { id:121, category:"previdenciario", subcategory:"Custeio", text:"A contribuição do segurado facultativo de baixa renda (que se dedica exclusivamente ao trabalho doméstico no âmbito de sua residência) pode ser de 5% sobre o salário mínimo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Existe a figura do facultativo de baixa renda (art. 21, §2º, da Lei 8.212), com alíquota de 5% sobre o salário mínimo, desde que atenda aos requisitos de inscrição no CadÚnico e renda familiar de até 2 salários mínimos." },
+      { id:122, category:"previdenciario", subcategory:"Benefícios", text:"O salário-família é devido ao segurado empregado (inclusive o doméstico) e ao trabalhador avulso que tenham salário de contribuição inferior ou igual ao limite máximo estabelecido.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O salário-família é benefício de baixa renda. Após alterações, o empregado doméstico também tem direito. O valor é pago na proporção do número de filhos ou equiparados menores de 14 anos ou inválidos." },
+      { id:123, category:"previdenciario", subcategory:"Qualidade de segurado", text:"O período de graça de 12 meses conta-se a partir do dia seguinte ao da última contribuição ou do dia seguinte ao da cessação do benefício, conforme o caso.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A contagem do período de graça inicia no dia seguinte ao da última contribuição (ou da cessação do benefício que mantinha a qualidade). É importante não confundir com a data do último dia trabalhado." },
+      { id:124, category:"previdenciario", subcategory:"Benefícios", text:"A pensão por morte devida ao cônjuge ou companheiro terá duração de 4 meses se o óbito ocorrer sem que o segurado tenha vertido 18 contribuições mensais ou se o casamento/união estável tiver iniciado em menos de 2 anos antes do óbito.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Regra da Lei 13.135/2015. Se não houver 18 contribuições ou se o casamento/união tiver menos de 2 anos, a pensão do cônjuge/companheiro dura apenas 4 meses. Fora essas hipóteses, a duração varia conforme a idade do dependente." },
+      { id:125, category:"previdenciario", subcategory:"Reforma da Previdência", text:"A EC 103/2019 estabeleceu que o tempo de contribuição fictício não poderá ser contado para qualquer fim no RGPS.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A reforma proibiu a contagem de tempo fictício (tempo de serviço sem contribuição efetiva) para fins de aposentadoria no RGPS. Tempo de serviço militar e de magistério, por exemplo, precisam observar regras específicas." },
+      { id:126, category:"previdenciario", subcategory:"LOAS", text:"O BPC pode ser acumulado com a pensão por morte previdenciária.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Em regra, o BPC não pode ser acumulado com outro benefício no valor de um salário mínimo da Seguridade Social (pensão, aposentadoria etc.). Há discussões e exceções pontuais, mas a regra geral de não acumulação é a que costuma cair em prova." },
+      { id:127, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio-acidente será cessado quando o segurado se aposentar por qualquer espécie de aposentadoria.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 86, §1º, da Lei 8.213. O auxílio-acidente cessa com a aposentadoria. Ele pode ser recebido junto com o salário, mas não junto com aposentadoria." },
+      { id:128, category:"previdenciario", subcategory:"Segurados", text:"O membro de cooperativa de produção que, nesta condição, presta serviço à cooperativa é enquadrado como contribuinte individual.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 12, V, 'i', da Lei 8.212. O cooperado de produção é contribuinte individual. A cooperativa tem responsabilidade pelo recolhimento em determinadas situações." },
+      { id:129, category:"previdenciario", subcategory:"Processo", text:"Das decisões do INSS cabe recurso ordinário às Juntas de Recursos do Conselho de Recursos da Previdência Social (CRPS), no prazo de 30 dias.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O prazo para interpor recurso às Juntas de Recursos é de 30 dias. O CRPS é o órgão colegiado responsável pelo julgamento dos recursos administrativos previdenciários." },
+      { id:130, category:"previdenciario", subcategory:"Benefícios", text:"A reabilitação profissional é obrigatória para o segurado em gozo de auxílio por incapacidade temporária quando a perícia indicar possibilidade de retorno ao trabalho em outra função.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O INSS pode determinar a reabilitação profissional. A recusa injustificada do segurado em participar do processo pode levar à suspensão do benefício (art. 101 da Lei 8.213)." },
+      { id:131, category:"previdenciario", subcategory:"Custeio", text:"A alíquota de 20% devida pela empresa sobre a remuneração paga a contribuintes individuais que lhe prestem serviço aplica-se inclusive quando o prestador já for aposentado pelo RGPS.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A empresa que contrata contribuinte individual deve recolher 20% sobre a remuneração paga, independentemente de o prestador já ser aposentado. O aposentado que volta a trabalhar continua gerando obrigação previdenciária." },
+      { id:132, category:"previdenciario", subcategory:"Benefícios", text:"O salário-maternidade pode ser requerido pelo segurado do sexo masculino em caso de falecimento da segurada ou em caso de adoção.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Há hipóteses de concessão do salário-maternidade ao pai (ou ao adotante do sexo masculino), inclusive em caso de falecimento da mãe segurada e em adoção. A legislação evoluiu nesse sentido." },
+      { id:133, category:"previdenciario", subcategory:"Segurados", text:"O empregado doméstico é aquele que presta serviços de natureza contínua e de finalidade não lucrativa à pessoa ou à família, no âmbito residencial destas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Conceito clássico (art. 1º da LC 150/2015). A continuidade e a finalidade não lucrativa (âmbito residencial) são elementos essenciais. Diferencia do diarista (que não tem continuidade)." },
+      { id:134, category:"previdenciario", subcategory:"Carência", text:"A carência da aposentadoria especial é de 180 contribuições mensais, independentemente do tempo de exposição ao agente nocivo (15, 20 ou 25 anos).", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A carência da aposentadoria especial acompanha o tempo de atividade especial exigido: 180 contribuições para 15 anos de especial, 240 para 20 anos e 300 para 25 anos (art. 25, II, c/c art. 57 da Lei 8.213). Não é sempre 180." },
+      { id:135, category:"previdenciario", subcategory:"LOAS", text:"A pessoa com deficiência, para fins de BPC, é aquela que tem impedimentos de longo prazo de natureza física, mental, intelectual ou sensorial, os quais, em interação com diversas barreiras, podem obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Definição da Convenção Internacional sobre os Direitos das Pessoas com Deficiência, internalizada e utilizada na legislação do BPC (Lei 8.742 e normas regulamentadoras). A deficiência é avaliada de forma biopsicossocial." },
+      { id:136, category:"previdenciario", subcategory:"Benefícios", text:"O valor da aposentadoria por incapacidade permanente decorrente de acidente de trabalho corresponde a 100% do salário de benefício.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Quando a incapacidade permanente decorre de acidente de trabalho, doença profissional ou do trabalho, a renda mensal é de 100% do salário de benefício, independentemente do tempo de contribuição." },
+      { id:137, category:"previdenciario", subcategory:"Qualidade de segurado", text:"O segurado que deixa de exercer atividade remunerada e passa a receber seguro-desemprego mantém a qualidade de segurado durante todo o período de percepção do seguro-desemprego.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O recebimento do seguro-desemprego, por si só, não prorroga automaticamente o período de graça além dos prazos do art. 15 da Lei 8.213. O desemprego comprovado pode gerar a prorrogação de +12 meses (art. 15, §2º), mas não é ilimitado pelo simples fato de estar recebendo o seguro." },
+      { id:138, category:"previdenciario", subcategory:"Custeio", text:"O prazo de decadência para a Previdência Social apurar e constituir seus créditos é de 10 anos, contados do primeiro dia do exercício seguinte àquele em que o crédito poderia ter sido constituído.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 45 da Lei 8.212/1991. O prazo decadencial para constituição do crédito previdenciário é de 10 anos. Não se confunde com a decadência do segurado para revisar benefício (também 10 anos, mas com termo inicial diferente)." },
+      { id:139, category:"previdenciario", subcategory:"Benefícios", text:"A pensão por morte será devida a partir da data do óbito quando requerida em até 90 dias após o falecimento, para os dependentes maiores de 16 anos.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Após alterações, o prazo para o dependente maior de 16 anos requerer e receber a pensão desde a data do óbito é de 180 dias (não 90). Para o filho menor de 16 anos o prazo é maior. Verifique sempre a redação atual da Lei 8.213." },
+      { id:140, category:"previdenciario", subcategory:"Segurados", text:"O empresário individual, o titular de firma individual e o diretor não empregado de sociedade anônima são contribuintes individuais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 12, V, da Lei 8.212. Esses profissionais são enquadrados como contribuintes individuais e recolhem sobre o salário de contribuição, com alíquotas próprias." },
+      { id:141, category:"previdenciario", subcategory:"Reforma da Previdência", text:"A regra de transição da aposentadoria por pontos (art. 15 da EC 103/2019) exige a soma de idade e tempo de contribuição, começando em 86 pontos para mulheres e 96 para homens, com progressão anual.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A regra de pontos da EC 103 parte de 86 (mulher) e 96 (homem) e sobe progressivamente até atingir 100 e 105 pontos, respectivamente. É uma das principais regras de transição." },
+      { id:142, category:"previdenciario", subcategory:"Benefícios", text:"O auxílio por incapacidade temporária de acidente de trabalho (B91) exige carência de 12 contribuições mensais.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Quando a incapacidade decorre de acidente de qualquer natureza ou de doença profissional/do trabalho, não há exigência de carência (art. 26, II, da Lei 8.213). O B91 (acidentário) independe de carência." },
+      { id:143, category:"previdenciario", subcategory:"LOAS", text:"O idoso ou a pessoa com deficiência que recebe o BPC e passa a exercer atividade remunerada perde automaticamente o benefício, sem direito a restabelecimento.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> A legislação permite a suspensão do BPC durante o exercício de atividade remunerada e o restabelecimento quando a atividade cessa, observadas as regras de reavaliação. Não é perda definitiva automática em todos os casos." },
+      { id:144, category:"previdenciario", subcategory:"Processo", text:"O prazo para o INSS analisar o requerimento inicial de benefício é de 45 dias, prorrogável por igual período, conforme o Decreto 10.410/2020 e normas posteriores.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Há prazos regulamentares para a análise dos requerimentos. O não cumprimento pode gerar efeitos como a antecipação de tutela ou o pagamento de valores desde a data do requerimento, conforme entendimento jurisprudencial." },
+      { id:145, category:"previdenciario", subcategory:"Benefícios", text:"A aposentadoria especial exige laudo técnico (LTCAT) ou Perfil Profissiográfico Previdenciário (PPP) para comprovar a exposição a agentes nocivos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A comprovação da atividade especial exige documentação técnica (PPP, LTCAT e, em períodos anteriores, outros formulários). A mera declaração do segurado não basta." },
+
+      // Mais Constitucional
+      { id:146, category:"constitucional", subcategory:"Administração Pública", text:"É vedada a acumulação remunerada de cargos públicos, exceto quando houver compatibilidade de horários, nas hipóteses de dois cargos de professor, de um cargo de professor com outro técnico ou científico, ou de dois cargos ou empregos privativos de profissionais de saúde.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, XVI, da CF. As três hipóteses de acumulação permitida (com compatibilidade de horários) são clássicas em prova." },
+      { id:147, category:"constitucional", subcategory:"Servidores", text:"O servidor público estável só pode perder o cargo mediante sentença judicial transitada em julgado, processo administrativo com ampla defesa ou avaliação periódica de desempenho na forma de lei complementar.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 41, §1º, da CF. São as três formas de perda do cargo pelo estável. A avaliação periódica ainda depende de lei complementar." },
+      { id:148, category:"constitucional", subcategory:"Direitos Fundamentais", text:"A lei não prejudicará o direito adquirido, o ato jurídico perfeito e a coisa julgada.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 5º, XXXVI, da CF. Garantia fundamental contra a retroatividade da lei que atinja situações consolidadas." },
+      { id:149, category:"constitucional", subcategory:"Seguridade Social", text:"É assegurada a gestão quadripartite da Seguridade Social, com participação dos trabalhadores, dos empregadores, dos aposentados e do Governo nos órgãos colegiados.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 194, parágrafo único, VII, da CF. A gestão da Seguridade deve ser democrática e quadripartite." },
+      { id:150, category:"constitucional", subcategory:"Administração Pública", text:"Os atos de improbidade administrativa importarão a suspensão dos direitos políticos, a perda da função pública, a indisponibilidade dos bens e o ressarcimento ao erário, na forma e gradação previstas em lei, sem prejuízo da ação penal cabível.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, §4º, da CF. As sanções por improbidade estão previstas na Lei 8.429/1992 (com alterações da Lei 14.230/2021)." },
+      { id:151, category:"constitucional", subcategory:"Direitos Sociais", text:"O seguro-desemprego, em caso de desemprego involuntário, é direito dos trabalhadores urbanos e rurais, nos termos da lei.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 7º, II, da CF. O seguro-desemprego é direito social trabalhista, pago em caso de dispensa sem justa causa." },
+      { id:152, category:"constitucional", subcategory:"Administração Pública", text:"A publicidade dos atos, programas, obras, serviços e campanhas dos órgãos públicos deverá ter caráter educativo, informativo ou de orientação social, não podendo conter nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores públicos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, §1º, da CF. Princípio da impessoalidade aplicado à publicidade oficial." },
+      { id:153, category:"constitucional", subcategory:"Servidores", text:"O direito de greve do servidor público será exercido nos termos e nos limites definidos em lei específica.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 37, VII, da CF. Até hoje não há lei específica federal regulamentando a greve do servidor, e o STF tem aplicado analogicamente a lei da greve do setor privado, com adaptações." },
+      { id:154, category:"constitucional", subcategory:"Seguridade Social", text:"Nenhum benefício que substitua o salário de contribuição ou o rendimento do trabalho do segurado terá valor mensal inferior ao salário mínimo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 201, §2º, da CF. Garantia de piso. A ressalva clássica é o auxílio-acidente, que pode ser inferior ao mínimo por ser indenizatório e correspondente a 50% do salário de benefício." },
+      { id:155, category:"constitucional", subcategory:"Direitos Fundamentais", text:"É livre a expressão da atividade intelectual, artística, científica e de comunicação, independentemente de censura ou licença.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Art. 5º, IX, da CF. Liberdade de expressão ampla, com limites apenas em casos de ilícitos (calúnia, difamação, etc.)." },
+
+      // Mais Administrativo
+      { id:156, category:"administrativo", subcategory:"Princípios", text:"O princípio da eficiência exige que a Administração Pública busque os melhores resultados com o menor custo possível, com presteza e rendimento funcional.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A eficiência (incluída pela EC 19/1998) exige boa qualidade do serviço, economicidade e celeridade. Não se confunde com a mera legalidade." },
+      { id:157, category:"administrativo", subcategory:"Poderes", text:"O poder hierárquico permite ao superior avocar atribuições do subordinado e delegar competências, dentro dos limites legais.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Avocação e delegação são instrumentos do poder hierárquico. A delegação não é possível em todos os casos (ex.: atos de competência exclusiva)." },
+      { id:158, category:"administrativo", subcategory:"Atos Administrativos", text:"A convalidação é o ato pelo qual a Administração corrige vício de legalidade de um ato anterior, com efeitos retroativos, quando o vício for sanável.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Convalidação (ou sanatória) corrige vícios sanáveis (ex.: incompetência relativa, formalidade). Vícios insanáveis (ex.: objeto ilícito) não podem ser convalidados." },
+      { id:159, category:"administrativo", subcategory:"Servidores", text:"Segundo a Lei 8.112/1990, a nomeação é a forma de provimento originário de cargo público e pode ser em caráter efetivo ou em comissão.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Nomeação é a única forma originária. Pode ser para cargo efetivo (após concurso) ou para cargo em comissão (livre nomeação e exoneração)." },
+      { id:160, category:"administrativo", subcategory:"Processo Administrativo", text:"No processo administrativo federal (Lei 9.784/1999), é assegurado o direito ao contraditório e à ampla defesa, com os meios e recursos a ela inerentes.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Princípios constitucionais aplicados ao processo administrativo. O interessado tem direito de se manifestar, produzir provas e recorrer." },
+      { id:161, category:"administrativo", subcategory:"Responsabilidade", text:"A responsabilidade civil do Estado é objetiva, mas o particular só será indenizado se comprovar o nexo de causalidade entre a conduta do agente e o dano, além da existência do dano.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Na responsabilidade objetiva (art. 37, §6º, CF) não se exige prova de culpa do Estado, mas o particular ainda precisa provar o dano e o nexo causal. Em casos de omissão, há discussão sobre a necessidade de culpa." },
+      { id:162, category:"administrativo", subcategory:"Licitação", text:"A Lei 14.133/2021 prevê o diálogo competitivo como modalidade de licitação destinada a contratações em que a Administração necessita de soluções inovadoras ou complexas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O diálogo competitivo é modalidade nova da Lei 14.133, usada quando a Administração não consegue definir previamente a solução técnica mais adequada." },
+      { id:163, category:"administrativo", subcategory:"Princípios", text:"O princípio da publicidade exige que os atos administrativos sejam divulgados, mas admite sigilo quando necessário à segurança da sociedade e do Estado, ou quando a lei assim determinar.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A publicidade não é absoluta. Há hipóteses de sigilo legítimo (segurança nacional, dados pessoais sensíveis, investigações etc.)." },
+      { id:164, category:"administrativo", subcategory:"Servidores", text:"A Lei 8.112/1990 prevê a pena de demissão para o servidor que praticar improbidade administrativa.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A improbidade administrativa é hipótese de demissão (art. 132 da Lei 8.112). Também pode gerar as sanções da Lei de Improbidade (8.429)." },
+      { id:165, category:"administrativo", subcategory:"Atos Administrativos", text:"A revogação de um ato administrativo discricionário não pode atingir direitos adquiridos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A revogação só produz efeitos para o futuro e não pode prejudicar direito adquirido. Atos vinculados e atos que geraram direito adquirido não são revogáveis." },
+
+      // Mais Ética
+      { id:166, category:"etica", subcategory:"Deveres", text:"É dever do servidor público exercer suas atribuições com rapidez, perfeição e rendimento, pondo fim ou procurando prioritariamente resolver situações procrastinatórias.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item do Código de Ética (Decreto 1.171/1994). A procrastinação é vista como infração ética." },
+      { id:167, category:"etica", subcategory:"Vedações", text:"É vedado ao servidor público prejudicar deliberadamente a reputação de outro servidor ou de cidadão que dependa de suas atividades.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Vedação expressa. Atentar contra a reputação de colegas ou usuários é conduta antiética." },
+      { id:168, category:"etica", subcategory:"Princípios", text:"A moralidade administrativa não se limita à distinção entre o bem e o mal, devendo ser acrescida da ideia de que o fim é sempre o bem comum.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item do Código de Ética. A moralidade no serviço público tem conteúdo específico ligado ao interesse público." },
+      { id:169, category:"etica", subcategory:"Deveres", text:"É dever do servidor facilitar a fiscalização de todos os atos ou serviços por quem de direito.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Transparência e colaboração com a fiscalização são deveres éticos. Dificultar a fiscalização é infração." },
+      { id:170, category:"etica", subcategory:"Vedações", text:"É vedado ao servidor público deixar de utilizar os avanços técnicos e científicos ao seu alcance ou do seu conhecimento para atendimento do seu mister.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O servidor deve usar o conhecimento técnico disponível para prestar o melhor serviço. Negligenciar avanços disponíveis pode ser antiético." },
+      { id:171, category:"etica", subcategory:"Comissão de Ética", text:"A Comissão de Ética Pública tem competência para aplicar a pena de censura e para orientar servidores sobre ética profissional.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A CEP atua de forma consultiva e também pode aplicar censura. Não aplica as penalidades disciplinares da Lei 8.112 (isso é da autoridade competente no processo administrativo disciplinar)." },
+      { id:172, category:"etica", subcategory:"Deveres", text:"O servidor deve ser probo, reto, leal e justo, escolhendo sempre a opção mais vantajosa para o bem comum quando estiver diante de duas alternativas.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item clássico do Código de Ética. O interesse público prevalece sobre o interesse particular." },
+      { id:173, category:"etica", subcategory:"Vedações", text:"É permitido ao servidor público usar o cargo para obter favores de colegas ou de usuários do serviço, desde que não haja vantagem econômica.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> É vedado usar o cargo, posição ou influência para obter qualquer favorecimento, econômico ou não. A proibição é ampla." },
+      { id:174, category:"etica", subcategory:"Princípios", text:"A função pública integra a vida particular do servidor, de modo que a conduta privada pode refletir positiva ou negativamente no conceito funcional.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Item III do Código de Ética. A vida privada não é irrelevante para a avaliação ética do servidor." },
+      { id:175, category:"etica", subcategory:"Deveres", text:"É dever do servidor tratar cuidadosamente os usuários dos serviços, aperfeiçoando o processo de comunicação e contato com o público.", answer:true, explanation:"<strong>Por que está CERTO:</strong> O bom atendimento ao público é dever ético. Tratar o usuário com respeito e eficiência é obrigação." },
+
+      // Mais Português
+      { id:176, category:"portugues", subcategory:"Concordância", text:"Na frase 'Devem haver soluções para o problema', a concordância verbal está correta.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> O correto é 'Deve haver soluções'. O verbo 'haver' no sentido de 'existir' é impessoal e fica no singular; o auxiliar também fica no singular." },
+      { id:177, category:"portugues", subcategory:"Crase", text:"Em 'Entregou o documento à funcionária', o uso da crase está correto.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Verbo 'entregar' (transitivo indireto com 'a') + artigo 'a' da palavra feminina = crase. 'À funcionária'." },
+      { id:178, category:"portugues", subcategory:"Regência", text:"O verbo 'implicar' no sentido de 'acarretar' é transitivo direto e não exige preposição.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 'A demora implicou atraso' (sem 'em'). No sentido de 'envolver' ou 'comprometer' a regência muda. Em prova, o sentido de 'acarretar' costuma ser cobrado sem preposição." },
+      { id:179, category:"portugues", subcategory:"Pontuação", text:"É correto o uso da vírgula em 'O servidor, que estudou bastante, passou no concurso' quando a oração é explicativa.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Oração adjetiva explicativa vai entre vírgulas. Se fosse restritiva ('O servidor que estudou passou'), não levaria vírgulas." },
+      { id:180, category:"portugues", subcategory:"Ortografia", text:"A forma correta é 'suspensão' (com 's') e não 'suspenção'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Suspensão (de suspender) escreve-se com 's'. 'Suspenção' está errada." },
+      { id:181, category:"portugues", subcategory:"Acentuação", text:"As palavras 'ideia', 'assembleia' e 'heroico' perderam o acento com o Novo Acordo Ortográfico.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Ditongos abertos 'éi' e 'ói' em palavras paroxítonas deixaram de ser acentuados. 'Ideia', 'assembleia', 'heroico', 'jeboia' etc." },
+      { id:182, category:"portugues", subcategory:"Concordância", text:"Em 'Fui eu quem resolveu o problema', a concordância do verbo 'resolveu' no singular está correta.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Com a expressão 'quem', o verbo pode ficar na 3ª pessoa do singular. Também se aceita a concordância com o antecedente ('Fui eu quem resolvi'), mas o singular é plenamente correto." },
+      { id:183, category:"portugues", subcategory:"Sintaxe", text:"Na oração 'Precisam-se de técnicos qualificados', a partícula 'se' é índice de indeterminação do sujeito e o verbo deveria ficar no singular.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Com verbo transitivo indireto + se, o sujeito é indeterminado e o verbo fica no singular: 'Precisa-se de técnicos'. A forma 'precisam-se' está incorreta nesse caso." },
+      { id:184, category:"portugues", subcategory:"Classes de palavras", text:"Na frase 'Ele leu o livro todo', a palavra 'todo' é adjetivo e concorda com o substantivo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 'Todo' modificando substantivo é adjetivo (varia: todos os livros). Quando é advérbio (todo = inteiramente) fica invariável: 'Ela ficou toda feliz' (aqui 'toda' concorda, mas há casos de invariabilidade)." },
+      { id:185, category:"portugues", subcategory:"Interpretação", text:"O texto injuntivo tem como marca a orientação do leitor para a realização de uma ação (manuais, receitas, editais, bulas).", answer:true, explanation:"<strong>Por que está CERTO:</strong> Tipologia textual injuntiva/instrucional. O objetivo é ensinar ou mandar fazer algo. Verbos no imperativo ou infinitivo são comuns." },
+
+      // Mais Raciocínio Lógico
+      { id:186, category:"logico", subcategory:"Negação", text:"A negação de 'Nenhum servidor é incompetente' é 'Algum servidor é incompetente'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Negação de 'Nenhum A é B' = 'Algum A é B'. Equivale a dizer que existe pelo menos um servidor incompetente." },
+      { id:187, category:"logico", subcategory:"Equivalências", text:"A proposição 'Se o candidato estudar, então será aprovado' é equivalente a 'O candidato não estudar ou será aprovado'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> p → q ≡ ~p ∨ q. Essa equivalência é muito cobrada." },
+      { id:188, category:"logico", subcategory:"Proposições", text:"A proposição 'O número 9 é par e o número 9 é ímpar' é uma contradição.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Contradição é proposição sempre falsa. Um número não pode ser par e ímpar ao mesmo tempo." },
+      { id:189, category:"logico", subcategory:"Argumentos", text:"Todo argumento válido com premissas verdadeiras necessariamente tem conclusão verdadeira.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Essa é a definição de argumento válido: se as premissas são verdadeiras, a conclusão necessariamente também é. A validade é formal." },
+      { id:190, category:"logico", subcategory:"Conjuntos", text:"O conjunto vazio é subconjunto de qualquer conjunto, inclusive de si mesmo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Por definição, ∅ ⊆ A para qualquer conjunto A. Também ∅ ⊆ ∅." },
+      { id:191, category:"logico", subcategory:"Porcentagem", text:"Se um produto custa R$ 200 e sofre aumento de 15%, o novo preço será R$ 230.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 15% de 200 = 30. 200 + 30 = 230. Ou 200 × 1,15 = 230." },
+      { id:192, category:"logico", subcategory:"Negação", text:"A negação de 'Todo benefício é devido' é 'Algum benefício não é devido'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Negação de 'Todo A é B' = 'Algum A não é B'. Não é 'Nenhum A é B'." },
+      { id:193, category:"logico", subcategory:"Condicional", text:"Na proposição condicional 'Se chover, a prova será adiada', o consequente é 'a prova será adiada'.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Em p → q, p é o antecedente (chover) e q é o consequente (a prova será adiada)." },
+      { id:194, category:"logico", subcategory:"Tabelas-verdade", text:"A bicondicional (p ↔ q) é verdadeira somente quando p e q têm o mesmo valor lógico.", answer:true, explanation:"<strong>Por que está CERTO:</strong> p ↔ q é V quando ambos são V ou ambos são F. É a equivalência lógica." },
+      { id:195, category:"logico", subcategory:"Argumentos", text:"Um argumento pode ser inválido mesmo que todas as suas premissas e a conclusão sejam verdadeiras.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A validade depende da forma (se a conclusão decorre necessariamente), não apenas dos valores de verdade. Pode haver premissas e conclusão verdadeiras com estrutura inválida." },
+
+      // Mais Informática
+      { id:196, category:"informatica", subcategory:"Windows", text:"No Windows, a combinação Ctrl + Shift + Esc abre o Gerenciador de Tarefas diretamente.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Ctrl+Shift+Esc abre o Gerenciador de Tarefas. Alternativa clássica é Ctrl+Alt+Del e depois escolher o Gerenciador." },
+      { id:197, category:"informatica", subcategory:"Excel", text:"No Excel, a função =SE(A1>10;\"Alto\";\"Baixo\") retorna \"Alto\" se o valor de A1 for maior que 10 e \"Baixo\" caso contrário.", answer:true, explanation:"<strong>Por que está CERTO:</strong> A função SE testa uma condição e retorna um valor se verdadeira e outro se falsa. Sintaxe: =SE(condição; valor_se_verdadeiro; valor_se_falso)." },
+      { id:198, category:"informatica", subcategory:"Word", text:"No Microsoft Word, a combinação Ctrl + T seleciona todo o documento.", answer:false, explanation:"<strong>Por que está ERRADO:</strong> Ctrl+T (ou Ctrl+A em alguns layouts) seleciona tudo? Na verdade, o atalho padrão para selecionar tudo é Ctrl+A. Ctrl+T no Word costuma ser recuo (tabulação). Verifique o layout do teclado." },
+      { id:199, category:"informatica", subcategory:"Internet", text:"Um cookie é um pequeno arquivo de texto armazenado no computador do usuário por um site, usado para lembrar preferências e sessões.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Cookies guardam informações de navegação, login, preferências etc. Podem ser de sessão ou permanentes. Há preocupações de privacidade relacionadas a eles." },
+      { id:200, category:"informatica", subcategory:"Segurança", text:"A autenticação de dois fatores (2FA) exige apenas a senha e um segundo fator, como código enviado por SMS ou gerado por aplicativo.", answer:true, explanation:"<strong>Por que está CERTO:</strong> 2FA combina algo que você sabe (senha) com algo que você tem (celular, token) ou é (biometria). Aumenta significativamente a segurança." },
+      { id:201, category:"informatica", subcategory:"Windows", text:"No Windows, a Lixeira armazena arquivos excluídos e permite restaurá-los até que sejam excluídos definitivamente ou a Lixeira seja esvaziada.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Arquivos enviados para a Lixeira podem ser restaurados. A exclusão definitiva (Shift+Delete ou esvaziar Lixeira) torna a recuperação mais difícil." },
+      { id:202, category:"informatica", subcategory:"Excel", text:"No Excel, a referência A$1 é uma referência mista, com a linha absoluta e a coluna relativa.", answer:true, explanation:"<strong>Por que está CERTO:</strong> $ antes do número fixa a linha. $ antes da letra fixa a coluna. A$1 = coluna relativa, linha absoluta." },
+      { id:203, category:"informatica", subcategory:"Internet", text:"Protocolo FTP é utilizado para transferência de arquivos entre computadores em uma rede.", answer:true, explanation:"<strong>Por que está CERTO:</strong> FTP (File Transfer Protocol) é protocolo clássico de transferência de arquivos. Hoje muitos preferem SFTP ou HTTPS por segurança." },
+      { id:204, category:"informatica", subcategory:"Segurança", text:"Malware é um termo genérico que abrange vírus, worms, trojans, ransomware e outros softwares maliciosos.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Malware = software malicioso. É o termo guarda-chuva. Vírus, ransomware, spyware, adware etc. são tipos de malware." },
+      { id:205, category:"informatica", subcategory:"Word", text:"No Word, a combinação Ctrl + N abre um novo documento em branco.", answer:true, explanation:"<strong>Por que está CERTO:</strong> Ctrl+N = novo documento. Ctrl+O = abrir, Ctrl+S = salvar, Ctrl+P = imprimir. Atalhos padrão do Office." }
+    ];
+
+    // ==================== FIREBASE ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhnOX7M148NLD47Y6-_Si34Der5PIVF-g",
+      authDomain: "inss-a0257.firebaseapp.com",
+      projectId: "inss-a0257",
+      storageBucket: "inss-a0257.firebasestorage.app",
+      messagingSenderId: "75565446124",
+      appId: "1:75565446124:web:c0a687d32dbf28acb6c6c9",
+      measurementId: "G-SXLBGDBXN4"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // QUESTIONS começa com o banco local e é substituído se o Firestore tiver dados
+    let QUESTIONS = LOCAL_QUESTIONS.slice();
+
+    function applyQuestions(list, source) {
+      if (!list || !list.length) return false;
+      QUESTIONS = list.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      console.log("Carregadas " + QUESTIONS.length + " perguntas de: " + source);
+      const label = document.getElementById("totalQuestionsLabel");
+      if (label) label.textContent = QUESTIONS.length + " questões";
+      renderCategories();
+      return true;
+    }
+
+    async function loadQuestionsFromJson() {
+      try {
+        const res = await fetch("./questions.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        return applyQuestions(data, "questions.json");
+      } catch (e) {
+        console.warn("Não foi possível carregar questions.json:", e.message);
+        return false;
+      }
+    }
+
+    async function loadQuestionsFromFirestore() {
+      try {
+        const snap = await db.collection("questions").get();
+        if (snap.empty) {
+          console.log("Firestore vazio — tentando questions.json...");
+          const ok = await loadQuestionsFromJson();
+          if (!ok) console.log("Usando banco local (" + LOCAL_QUESTIONS.length + " perguntas)");
+          return;
+        }
+        const fromDb = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          fromDb.push({
+            id: d.id || Number(doc.id) || doc.id,
+            category: d.category,
+            subcategory: d.subcategory || "",
+            text: d.text,
+            answer: d.answer,
+            explanation: d.explanation || ""
+          });
+        });
+        // Se o Firestore tiver bem menos que o JSON, prefere o JSON (caso o seed não tenha sido refeito)
+        if (fromDb.length < 900) {
+          console.log("Firestore com " + fromDb.length + " perguntas — tentando questions.json mais completo...");
+          const ok = await loadQuestionsFromJson();
+          if (ok) return;
+        }
+        applyQuestions(fromDb, "Firestore");
+      } catch (e) {
+        console.warn("Erro no Firestore:", e.message, "— tentando questions.json...");
+        const ok = await loadQuestionsFromJson();
+        if (!ok) console.log("Usando banco local (" + LOCAL_QUESTIONS.length + " perguntas)");
+      }
+    }
+
+    // ==================== ESTADO ====================
+    const STORAGE_KEY = "inss_quest_v2";
+    let state = {
+      xp: 0, hearts: 5, maxHearts: 5, streak: 0,
+      lastPlayedDate: null, bestStreak: 0,
+      totalAnswered: 0, totalCorrect: 0,
+      categoryProgress: {}, level: 1,
+      lastDailyDate: null, seenQuestionIds: []
+    };
+
+    let currentLesson = { questions: [], index: 0, correct: 0, answered: 0, category: null, isDaily: false };
+
+    const CATEGORIES = {
+      previdenciario: { name: "Direito Previdenciário", icon: "⚖️", color: "#0ea5e9", description: "Seguridade, benefícios, carência..." },
+      constitucional: { name: "Direito Constitucional", icon: "📜", color: "#8b5cf6", description: "CF, direitos, administração..." },
+      administrativo: { name: "Direito Administrativo", icon: "🏛️", color: "#f59e0b", description: "Princípios, atos, servidores..." },
+      etica: { name: "Ética no Serviço Público", icon: "🤝", color: "#22c55e", description: "Código de Ética, deveres..." },
+      portugues: { name: "Língua Portuguesa", icon: "📝", color: "#ec4899", description: "Interpretação, gramática..." },
+      logico: { name: "Raciocínio Lógico", icon: "🧠", color: "#14b8a6", description: "Proposições, equivalências..." },
+      informatica: { name: "Informática", icon: "💻", color: "#6366f1", description: "Windows, Office, segurança" }
+    };
+
+    // ==================== PERSISTÊNCIA ====================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch(e) {}
+      checkStreak();
+      updateHeader();
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function checkStreak() {
+      const today = new Date().toDateString();
+      if (state.lastPlayedDate) {
+        const diff = Math.floor((new Date(today) - new Date(state.lastPlayedDate)) / 86400000);
+        if (diff > 1) state.streak = 0;
+      }
+    }
+    function updateStreakOnPlay() {
+      const today = new Date().toDateString();
+      if (state.lastPlayedDate !== today) {
+        const last = state.lastPlayedDate ? new Date(state.lastPlayedDate) : null;
+        if (last) {
+          const diff = Math.floor((new Date(today) - last) / 86400000);
+          state.streak = (diff === 1) ? state.streak + 1 : 1;
+        } else state.streak = 1;
+        state.lastPlayedDate = today;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      }
+      saveState();
+    }
+
+    // ==================== UI ====================
+    function updateHeader() {
+      document.getElementById("heartsDisplay").textContent = `❤️ ${state.hearts}`;
+      document.getElementById("xpDisplay").textContent = `⚡ ${state.xp}`;
+      document.getElementById("streakDisplay").textContent = `🔥 ${state.streak}`;
+      document.getElementById("lessonHearts").textContent = `❤️ ${state.hearts}`;
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${name}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.screen === name));
+      document.body.classList.toggle("in-lesson", name === "lesson");
+      if (name === "home") renderCategories();
+      if (name === "profile") renderProfile();
+    }
+
+    function renderCategories() {
+      const list = document.getElementById("categoriesList");
+      list.innerHTML = "";
+      document.getElementById("totalQuestionsLabel").textContent = `${QUESTIONS.length} questões`;
+
+      // Desafio diário sem bloqueio: o usuário pode iniciar novos ciclos a qualquer momento.
+      const btnDaily = document.getElementById("btnDaily");
+      btnDaily.textContent = "Continuar estudando · 50 novas questões";
+      btnDaily.disabled = false;
+
+      Object.keys(CATEGORIES).forEach(key => {
+        const cat = CATEGORIES[key];
+        const catQ = QUESTIONS.filter(q => q.category === key);
+        const prog = state.categoryProgress[key] || { answered: [] };
+        const answeredCount = prog.answered ? prog.answered.length : 0;
+        const pct = catQ.length ? Math.round((answeredCount / catQ.length) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.onclick = () => startCategoryLesson(key);
+        card.innerHTML = `
+          <div class="cat-icon" style="background:${cat.color}22;color:${cat.color}">${cat.icon}</div>
+          <div class="cat-info">
+            <h3>${cat.name}</h3>
+            <p>${catQ.length} questões · ${cat.description}</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+          </div>
+          <div class="cat-progress">${pct}%</div>`;
+        list.appendChild(card);
+      });
+    }
+
+    function renderProfile() {
+      const level = Math.floor(state.xp / 100) + 1;
+      const xpInLevel = state.xp % 100;
+      state.level = level;
+      document.getElementById("levelDisplay").textContent = level;
+      document.getElementById("levelText").textContent = level;
+      document.getElementById("xpProgressText").textContent = `${xpInLevel} / 100`;
+      document.getElementById("xpBarFill").style.width = `${xpInLevel}%`;
+      document.getElementById("statTotalAnswered").textContent = state.totalAnswered;
+      const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+      document.getElementById("statAccuracy").textContent = `${acc}%`;
+      document.getElementById("statBestStreak").textContent = `${state.bestStreak} dias`;
+    }
+
+    // ==================== LIÇÃO ====================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Retorna apenas questões ainda não respondidas. O ciclo só reinicia
+    // quando o usuário já percorreu todo o banco disponível.
+    function getFreshQuestions(pool, limit) {
+      if (!Array.isArray(state.seenQuestionIds)) state.seenQuestionIds = [];
+      let fresh = pool.filter(q => !state.seenQuestionIds.includes(String(q.id)));
+      if (!fresh.length && pool.length) {
+        const poolIds = new Set(pool.map(q => String(q.id)));
+        state.seenQuestionIds = state.seenQuestionIds.filter(id => !poolIds.has(String(id)));
+        fresh = pool.slice();
+      }
+      saveState();
+      return shuffle(fresh).slice(0, Math.min(limit, fresh.length));
+    }
+
+    function startDailyChallenge() {
+      if (state.hearts <= 0) { alert("Você está sem vidas! Volte mais tarde ou estude por matéria."); return; }
+      const prevPool = QUESTIONS.filter(q => q.category === "previdenciario");
+      const otherPool = QUESTIONS.filter(q => q.category !== "previdenciario");
+      const prev = getFreshQuestions(prevPool, 25);
+      const others = getFreshQuestions(otherPool, 25);
+      const selected = shuffle([...prev, ...others]);
+      if (!selected.length) { alert("Não há questões disponíveis no banco."); return; }
+      startLesson(selected, null, true);
+    }
+
+    function startCategoryLesson(key) {
+      if (state.hearts <= 0) { alert("Você está sem vidas! Volte mais tarde."); return; }
+      const catQ = QUESTIONS.filter(q => q.category === key);
+      const selected = getFreshQuestions(catQ, 20);
+      if (!selected.length) { alert("Não há questões disponíveis nesta matéria."); return; }
+      startLesson(selected, key, false);
+    }
+
+    function startLesson(questions, categoryKey, isDaily) {
+      currentLesson = { questions, index: 0, correct: 0, answered: 0, category: categoryKey, isDaily };
+      updateStreakOnPlay();
+      showScreen("lesson");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = currentLesson.questions[currentLesson.index];
+      if (!q) { finishLesson(); return; }
+
+      document.getElementById("questionText").textContent = q.text;
+      const catBadge = document.getElementById("qCategory");
+      catBadge.textContent = CATEGORIES[q.category]?.name || q.category;
+      catBadge.className = "badge" + (q.category === "previdenciario" ? " previdenciario" : "");
+      document.getElementById("qNumber").textContent = `${currentLesson.index + 1}/${currentLesson.questions.length}`;
+      document.getElementById("lessonProgressFill").style.width = `${(currentLesson.index / currentLesson.questions.length) * 100}%`;
+
+      document.getElementById("btnCerto").disabled = false;
+      document.getElementById("btnErrado").disabled = false;
+      document.getElementById("btnCerto").className = "answer-btn certo";
+      document.getElementById("btnErrado").className = "answer-btn errado";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextBtnWrap").className = "next-btn-wrap";
+      document.getElementById("nextBtn").textContent = "Continuar";
+    }
+
+    function answer(userAnswer) {
+      const q = currentLesson.questions[currentLesson.index];
+      const isCorrect = userAnswer === q.answer;
+
+      document.getElementById("btnCerto").disabled = true;
+      document.getElementById("btnErrado").disabled = true;
+
+      const btnCerto = document.getElementById("btnCerto");
+      const btnErrado = document.getElementById("btnErrado");
+
+      if (isCorrect) {
+        currentLesson.correct++;
+        state.totalCorrect++;
+        state.xp += 12;
+        if (userAnswer) btnCerto.classList.add("selected-correct");
+        else btnErrado.classList.add("selected-correct");
+        document.getElementById("feedbackTitle").innerHTML = "✅ Muito bem! Você acertou";
+        document.getElementById("feedback").className = "feedback show correct";
+        spawnParticles();
+      } else {
+        state.hearts = Math.max(0, state.hearts - 1);
+        if (userAnswer) {
+          btnCerto.classList.add("selected-wrong");
+          btnErrado.classList.add("selected-correct");
+        } else {
+          btnErrado.classList.add("selected-wrong");
+          btnCerto.classList.add("selected-correct");
+        }
+        document.getElementById("feedbackTitle").innerHTML = "❌ Não foi dessa vez";
+        document.getElementById("feedback").className = "feedback show wrong";
+      }
+
+      document.getElementById("feedbackText").innerHTML = q.explanation || "Sem explicação disponível.";
+      document.getElementById("nextBtnWrap").className = "next-btn-wrap show";
+
+      state.totalAnswered++;
+      if (!Array.isArray(state.seenQuestionIds)) state.seenQuestionIds = [];
+      if (!state.seenQuestionIds.includes(String(q.id))) state.seenQuestionIds.push(String(q.id));
+      if (!state.categoryProgress[q.category]) state.categoryProgress[q.category] = { answered: [], correct: 0 };
+      if (!state.categoryProgress[q.category].answered.includes(q.id)) {
+        state.categoryProgress[q.category].answered.push(q.id);
+      }
+      if (isCorrect) state.categoryProgress[q.category].correct = (state.categoryProgress[q.category].correct || 0) + 1;
+
+      currentLesson.answered++;
+      updateHeader();
+      saveState();
+
+      if (state.hearts <= 0) document.getElementById("nextBtn").textContent = "Ver resultado";
+    }
+
+    function nextQuestion() {
+      if (state.hearts <= 0 || currentLesson.index >= currentLesson.questions.length - 1) {
+        finishLesson();
+        return;
+      }
+      currentLesson.index++;
+      showQuestion();
+    }
+
+    function finishLesson() {
+      const total = currentLesson.answered || currentLesson.questions.length;
+      const correct = currentLesson.correct;
+      const accuracy = total ? Math.round((correct / total) * 100) : 0;
+      const xpGained = correct * 12;
+
+      document.getElementById("resultCorrect").textContent = `${correct}/${total}`;
+      document.getElementById("resultXP").textContent = `+${xpGained}`;
+      document.getElementById("resultAccuracy").textContent = `${accuracy}%`;
+
+      if (accuracy >= 80) {
+        document.getElementById("resultIcon").textContent = "🏆";
+        document.getElementById("resultTitle").textContent = "Excelente!";
+        document.getElementById("resultSubtitle").textContent = "Você está mandando muito bem!";
+      } else if (accuracy >= 60) {
+        document.getElementById("resultIcon").textContent = "👍";
+        document.getElementById("resultTitle").textContent = "Bom trabalho!";
+        document.getElementById("resultSubtitle").textContent = "Continue praticando todos os dias";
+      } else {
+        document.getElementById("resultIcon").textContent = "💪";
+        document.getElementById("resultTitle").textContent = "Continue estudando";
+        document.getElementById("resultSubtitle").textContent = "A prática constante leva à aprovação";
+      }
+
+      if (currentLesson.isDaily) {
+        state.lastDailyDate = new Date().toDateString();
+      }
+      if (state.hearts < state.maxHearts) state.hearts = Math.min(state.maxHearts, state.hearts + 1);
+
+      updateHeader();
+      saveState();
+      showScreen("result");
+    }
+
+    function goHome() { showScreen("home"); }
+    function restartSameLesson() {
+      if (currentLesson.isDaily) startDailyChallenge();
+      else if (currentLesson.category) startCategoryLesson(currentLesson.category);
+      else startDailyChallenge();
+    }
+    function confirmExitLesson() { document.getElementById("exitModal").classList.add("show"); }
+    function closeExitModal() { document.getElementById("exitModal").classList.remove("show"); }
+    function exitLesson() { closeExitModal(); showScreen("home"); }
+    function resetProgress() {
+      if (confirm("Tem certeza que deseja apagar todo o progresso?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = { xp:0, hearts:5, maxHearts:5, streak:0, lastPlayedDate:null, bestStreak:0, totalAnswered:0, totalCorrect:0, categoryProgress:{}, level:1, lastDailyDate:null, seenQuestionIds:[] };
+        updateHeader(); renderProfile(); alert("Progresso resetado.");
+      }
+    }
+
+    function spawnParticles() {
+      const container = document.getElementById("particles");
+      const colors = ["#22c55e", "#38bdf8", "#a78bfa", "#f59e0b", "#f43f5e"];
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "%";
+        p.style.top = "40%";
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDelay = (Math.random() * 0.3) + "s";
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 1400);
+      }
+    }
+
+    // INIT
+    loadState();
+    renderCategories();
+    updateHeader();
+    // Tenta carregar do Firestore (substitui o banco local se houver dados)
+    loadQuestionsFromFirestore();
+  </script>
+</body>
+</html>
